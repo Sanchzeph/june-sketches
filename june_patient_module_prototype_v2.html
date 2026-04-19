@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June - Patient Module Prototype</title>
+<style>
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --bg-tertiary: #f0efed;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b7280;
+    --text-tertiary: #9ca3af;
+    --border-light: rgba(0,0,0,0.1);
+    --border-mid: rgba(0,0,0,0.18);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --teal: #1D9E75;
+    --teal-dark: #0F6E56;
+    --teal-darker: #085041;
+    --teal-bg: #E1F5EE;
+    --teal-border: #9FE1CB;
+    --amber-text: #BA7517;
+    --amber-bg: #FAEEDA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1e;
+      --bg-secondary: #2c2c2e;
+      --bg-tertiary: #242424;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --border-light: rgba(255,255,255,0.1);
+      --border-mid: rgba(255,255,255,0.18);
+      --teal-bg: #0a2e22;
+      --teal-border: #1a5c42;
+      --teal-darker: #5DCAA5;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;color:var(--text-primary);background:var(--bg-tertiary);padding:24px;min-height:100vh}
+  .outer{max-width:860px;margin:0 auto;border:0.5px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-primary)}
+  .tbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:0.5px solid var(--border-light);background:var(--bg-primary);flex-wrap:wrap;gap:8px}
+  .tbar-left{display:flex;align-items:center;gap:8px}
+  .tbar-label{font-size:12px;color:var(--text-secondary)}
+  .flow-tabs{display:flex;gap:4px}
+  .flow-tab{padding:4px 10px;border-radius:var(--radius-md);font-size:12px;cursor:pointer;border:0.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-secondary);font-family:inherit}
+  .flow-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .vp-toggle{display:flex;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);overflow:hidden}
+  .vp-btn{padding:4px 10px;font-size:12px;cursor:pointer;border:none;background:transparent;color:var(--text-secondary);font-family:inherit;display:flex;align-items:center;gap:5px}
+  .vp-btn.active{background:var(--bg-secondary);color:var(--text-primary)}
+  .stage{display:flex;justify-content:center;align-items:flex-start;padding:16px;background:var(--bg-tertiary);min-height:520px}
+  .frame{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;transition:width 0.25s ease;width:100%}
+  .frame.mobile{width:375px;border-radius:16px;border:1.5px solid var(--border-mid)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:0.5px solid var(--border-light)}
+  .nav-logo{font-size:14px;font-weight:500;color:var(--teal-dark)}
+  .nav-upgrade{padding:4px 10px;border-radius:var(--radius-md);font-size:12px;background:var(--teal-bg);color:var(--teal-dark);border:0.5px solid var(--teal-border);cursor:pointer;font-family:inherit}
+  .content{padding:16px}
+  .section-title{font-size:13px;font-weight:500;margin-bottom:10px}
+  label{font-size:11px;color:var(--text-secondary);display:block;margin-bottom:4px;margin-top:10px}
+  label:first-child{margin-top:0}
+  input[type=text],select,textarea{width:100%;padding:6px 9px;border-radius:var(--radius-md);border:0.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);font-size:12px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px rgba(29,158,117,0.15)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px}
+  .btn{padding:6px 12px;border-radius:var(--radius-md);font-size:12px;cursor:pointer;border:0.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);font-family:inherit}
+  .btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .btn-primary:hover{background:var(--teal-dark)}
+  .btn-ghost{border:none;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:12px;cursor:pointer}
+  .btn-sm{padding:4px 9px;font-size:11px}
+  .search-wrap{position:relative}
+  .search-wrap input{padding-left:28px;font-size:12px}
+  .s-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--text-tertiary);pointer-events:none}
+  .results-list{background:var(--bg-primary);border:0.5px solid var(--border-mid);border-radius:var(--radius-md);margin-top:4px;overflow:hidden}
+  .result-row{padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .result-row:hover{background:var(--bg-secondary)}
+  .result-row+.result-row{border-top:0.5px solid var(--border-light)}
+  .result-name{font-size:12px;font-weight:500}
+  .result-sub{font-size:11px;color:var(--text-secondary);margin-top:1px}
+  .result-badge{font-size:10px;padding:2px 7px;border-radius:999px;flex-shrink:0}
+  .badge-mine{background:var(--teal-bg);color:var(--teal-darker)}
+  .badge-shared{background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border-light)}
+  .no-result{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border:0.5px dashed var(--border-mid);border-radius:var(--radius-md);margin-top:4px;font-size:12px;color:var(--text-secondary)}
+  .create-link{color:var(--teal);font-weight:500;cursor:pointer;white-space:nowrap;font-size:12px}
+  .inline-form{background:var(--teal-bg);border:0.5px solid var(--teal-border);border-radius:var(--radius-md);padding:12px;margin-top:6px}
+  .inline-form-title{font-size:11px;font-weight:500;color:var(--teal-darker);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+  .med-line{background:var(--bg-secondary);border-radius:var(--radius-md);padding:9px 11px;margin-bottom:6px}
+  .med-line-name{font-size:12px;font-weight:500}
+  .med-line-detail{font-size:11px;color:var(--text-secondary);margin-top:2px}
+  .pill{font-size:10px;padding:2px 6px;border-radius:999px;display:inline-block}
+  .pill-new{background:var(--teal-bg);color:var(--teal-darker)}
+  .pill-catalog{background:var(--bg-secondary);color:var(--text-secondary);border:0.5px solid var(--border-light)}
+  .upgrade-page{padding:16px}
+  .plan-option{border:0.5px solid var(--border-light);border-radius:var(--radius-md);padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s}
+  .plan-option.sel{border:1.5px solid var(--teal);background:var(--teal-bg)}
+  .plan-name{font-size:13px;font-weight:500}
+  .plan-price{font-size:12px;color:var(--text-secondary)}
+  .plan-desc{font-size:11px;color:var(--text-secondary);margin-top:4px}
+  .carry-box{background:var(--teal-bg);border:0.5px solid var(--teal-border);border-radius:var(--radius-md);padding:11px 13px;margin-bottom:14px;font-size:12px;color:var(--teal-darker)}
+  .breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);margin-bottom:12px}
+  .breadcrumb span{color:var(--text-primary);font-weight:500}
+</style>
+</head>
+<body>
+<div class="outer">
+  <div class="tbar">
+    <div class="tbar-left">
+      <span class="tbar-label">Flow</span>
+      <div class="flow-tabs">
+        <button class="flow-tab active" onclick="setFlow('rx')">Prescription + drug search</button>
+        <button class="flow-tab" onclick="setFlow('upgrade')">Upgrade</button>
+      </div>
+    </div>
+    <div class="vp-toggle">
+      <button class="vp-btn active" id="vp-desktop" onclick="setVP('desktop')">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="10" rx="1.5"/><path d="M5 14h6M8 12v2"/></svg>Desktop
+      </button>
+      <button class="vp-btn" id="vp-mobile" onclick="setVP('mobile')">
+        <svg width="11" height="13" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="14" rx="2"/><circle cx="7" cy="13" r="0.8" fill="currentColor"/></svg>Mobile
+      </button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="frame" id="frame">
+      <div id="frame-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var vp='desktop',flow='rx',selectedPlan='pro';
+var rxState={search:'',showResults:false,inlineOpen:false,lines:[]};
+var sharedDrugs=[
+  {name:'Lisinopril 10mg',generic:'Lisinopril',form:'Tablet',strength:'10mg',source:'shared'},
+  {name:'Amlodipine 5mg',generic:'Amlodipine',form:'Tablet',strength:'5mg',source:'shared'},
+  {name:'Metformin 500mg',generic:'Metformin',form:'Tablet',strength:'500mg',source:'shared'},
+  {name:'Amoxicillin 250mg',generic:'Amoxicillin',form:'Capsule',strength:'250mg',source:'shared'},
+  {name:'Salbutamol inhaler',generic:'Salbutamol',form:'Inhaler',strength:'100mcg',source:'shared'},
+  {name:'Omeprazole 20mg',generic:'Omeprazole',form:'Capsule',strength:'20mg',source:'shared'},
+  {name:'Paracetamol 500mg',generic:'Paracetamol',form:'Tablet',strength:'500mg',source:'shared'},
+];
+var myDrugs=[
+  {name:'Lisinopril 10mg POCCO 10x10x10',generic:'Lisinopril',form:'Tablet',strength:'10mg',source:'mine'},
+];
+
+function setVP(v){
+  vp=v;
+  document.getElementById('vp-desktop').classList.toggle('active',v==='desktop');
+  document.getElementById('vp-mobile').classList.toggle('active',v==='mobile');
+  var frame=document.getElementById('frame');
+  frame.className='frame'+(v==='mobile'?' mobile':'');
+  render();
+}
+function setFlow(f){
+  flow=f;
+  document.querySelectorAll('.flow-tab').forEach(function(t,i){t.classList.toggle('active',(f==='rx'&&i===0)||(f==='upgrade'&&i===1));});
+  if(f==='rx'){rxState={search:'',showResults:false,inlineOpen:false,lines:[]};}
+  render();
+}
+function render(){if(flow==='rx')renderRx();else renderUpgrade();}
+function isMob(){return vp==='mobile';}
+
+function renderRx(){
+  var q=rxState.search.toLowerCase();
+  var results=[];
+  if(q.length>1){
+    myDrugs.forEach(function(d){if(d.name.toLowerCase().includes(q))results.push(d);});
+    sharedDrugs.forEach(function(d){if(d.name.toLowerCase().includes(q)&&!results.some(function(r){return r.name===d.name;}))results.push(d);});
+  }
+  var noMatch=q.length>1&&results.length===0;
+  var mob=isMob();
+  var grid=mob?'':'row2';
+  var mobGap=mob?'margin-top:10px':'';
+
+  var linesHtml=rxState.lines.map(function(l){
+    return '<div class="med-line"><div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div class="med-line-name">'+l.name+'</div>'+
+      '<span class="pill '+(l.isNew?'pill-new':'pill-catalog')+'">'+(l.isNew?'New - no inventory':'Catalog')+'</span>'+
+      '</div><div class="med-line-detail">Qty '+l.qty+' - '+l.dose+' - '+l.start+' to '+l.end+'</div></div>';
+  }).join('');
+
+  var resultsHtml='';
+  if(rxState.showResults&&results.length>0){
+    resultsHtml='<div class="results-list">';
+    results.forEach(function(d,i){
+      resultsHtml+='<div class="result-row" onclick="pickDrug('+i+')">'+
+        '<div><div class="result-name">'+d.name+'</div><div class="result-sub">'+d.generic+' - '+d.form+'</div></div>'+
+        '<span class="result-badge '+(d.source==='mine'?'badge-mine':'badge-shared')+'">'+(d.source==='mine'?'Your catalog':'Shared library')+'</span></div>';
+    });
+    resultsHtml+='</div>';
+  }
+
+  var noResHtml='';
+  if(rxState.showResults&&noMatch&&!rxState.inlineOpen){
+    noResHtml='<div class="no-result">No results for "'+rxState.search+'" <span class="create-link" onclick="openInline()">+ Create this drug</span></div>';
+  }
+
+  var inlineHtml='';
+  if(rxState.inlineOpen){
+    inlineHtml='<div class="inline-form">'+
+      '<div class="inline-form-title"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>New drug - saved to your catalog only</div>'+
+      '<div class="'+grid+'">'+
+        '<div><label>Brand name</label><input type="text" id="ib-brand" value="'+rxState.search+'"></div>'+
+        '<div style="'+mobGap+'"><label>Generic name *</label><input type="text" id="ib-generic" placeholder="e.g. Lisinopril"></div>'+
+      '</div>'+
+      '<div class="'+grid+'">'+
+        '<div style="'+mobGap+'"><label>Strength *</label><input type="text" id="ib-strength" placeholder="e.g. 10mg"></div>'+
+        '<div style="'+mobGap+'"><label>Drug form *</label><select id="ib-form"><option value="">Select</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Inhaler</option><option>Drops</option><option>Other</option></select></div>'+
+      '</div>'+
+      '<div style="'+mobGap+'"><label>Drug type (optional)</label><select id="ib-type"><option value="">Select category</option><option>Antihypertensive</option><option>Antibiotic</option><option>Antidiabetic</option><option>Analgesic</option><option>Antimalarial</option><option>Other</option></select></div>'+
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+
+        '<button class="btn btn-primary btn-sm" onclick="saveDrug()">Save and add to prescription</button>'+
+        '<button class="btn-ghost btn-sm" onclick="closeInline()">Cancel</button>'+
+      '</div></div>';
+  }
+
+  document.getElementById('frame-content').innerHTML=
+    '<div class="nav"><span class="nav-logo">June</span>'+
+    '<button class="nav-upgrade" onclick="setFlow(\'upgrade\')">Upgrade to full PMS</button></div>'+
+    '<div class="content">'+
+    '<div class="breadcrumb"><button class="btn-ghost" style="padding:0">Patients</button> / <span>Add prescription - Uforo Obobo</span></div>'+
+    '<div class="card">'+
+      '<div class="'+grid+'">'+
+        '<div><label>Prescription number</label><input type="text" value="PRES-2026-352677" readonly></div>'+
+        '<div style="'+mobGap+'"><label>Prescriber name *</label><input type="text" value="Dr. Adeyemi"></div>'+
+      '</div>'+
+      '<div class="'+grid+'">'+
+        '<div><label>Prescriber license</label><input type="text" placeholder="Enter prescriber license"></div>'+
+        '<div style="'+mobGap+'"><label>Date prescribed *</label><input type="text" value="19/04/2026"></div>'+
+      '</div>'+
+      '<label>Diagnosis</label><input type="text" placeholder="Enter diagnosis">'+
+      '<label>Notes</label><textarea rows="2" placeholder="Enter notes" style="resize:none"></textarea>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="section-title">Medication lines</div>'+
+      linesHtml+
+      '<div class="search-wrap" style="margin-top:'+(rxState.lines.length?'8px':'0')+'">'+
+        '<span class="s-icon"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l2.5 2.5"/></svg></span>'+
+        '<input type="text" placeholder="Search drug to add" id="dsearch" value="'+rxState.search+'" oninput="onSearch(this.value)" autocomplete="off">'+
+      '</div>'+
+      resultsHtml+noResHtml+inlineHtml+
+    '</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button class="btn btn-primary">Save prescription</button>'+
+      '<button class="btn">Cancel</button>'+
+    '</div></div>';
+
+  var el=document.getElementById('dsearch');
+  if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+}
+
+function onSearch(v){rxState.search=v;rxState.showResults=v.length>1;rxState.inlineOpen=false;render();}
+function openInline(){rxState.inlineOpen=true;render();}
+function closeInline(){rxState.inlineOpen=false;render();}
+
+function getResults(){
+  var q=rxState.search.toLowerCase(),results=[];
+  myDrugs.forEach(function(d){if(d.name.toLowerCase().includes(q))results.push(d);});
+  sharedDrugs.forEach(function(d){if(d.name.toLowerCase().includes(q)&&!results.some(function(r){return r.name===d.name;}))results.push(d);});
+  return results;
+}
+function pickDrug(i){
+  var d=getResults()[i];
+  rxState.lines.push({name:d.name,qty:1,dose:'1 tablet twice daily',start:'19/04/2026',end:'19/05/2026',isNew:false});
+  rxState.search='';rxState.showResults=false;rxState.inlineOpen=false;render();
+}
+function saveDrug(){
+  var brand=document.getElementById('ib-brand').value||rxState.search;
+  var generic=document.getElementById('ib-generic').value;
+  var strength=document.getElementById('ib-strength').value;
+  var form=document.getElementById('ib-form').value;
+  if(!generic||!strength||!form){alert('Please fill in generic name, strength, and drug form.');return;}
+  var d={name:brand+(strength?' '+strength:''),generic:generic,form:form,strength:strength,source:'mine'};
+  myDrugs.push(d);
+  rxState.lines.push({name:d.name,qty:1,dose:'1 tablet daily',start:'19/04/2026',end:'19/05/2026',isNew:true});
+  rxState.search='';rxState.showResults=false;rxState.inlineOpen=false;render();
+}
+
+function renderUpgrade(){
+  var plans=[
+    {id:'pro',name:'Professional',price:'N60,000/year',meta:'1 branch - 5 users',desc:'Full PMS including patient management. Drug Priority Engine included.',popular:true},
+    {id:'bizpro',name:'Business Pro',price:'N100,000/year',meta:'3 branches - 15 users',desc:'All features. Multi-branch with centralized visibility.'},
+  ];
+  var plansHtml=plans.map(function(p){
+    var sel=selectedPlan===p.id;
+    return '<div class="plan-option'+(sel?' sel':'')+'" onclick="pickPlan(\''+p.id+'\')">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">'+
+        '<div><span class="plan-name">'+p.name+'</span>'+
+          (p.popular?'<span style="font-size:10px;background:#1D9E75;color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px">Most popular</span>':'')+
+          '<div class="plan-price">'+p.price+'</div></div>'+
+        '<div style="font-size:11px;color:var(--text-secondary)">'+p.meta+'</div>'+
+      '</div>'+
+      '<div class="plan-desc">'+p.desc+'</div>'+
+    '</div>';
+  }).join('');
+
+  document.getElementById('frame-content').innerHTML=
+    '<div class="nav"><span class="nav-logo">June</span>'+
+    '<button class="btn-ghost" onclick="setFlow(\'rx\')" style="font-size:12px;padding:4px 8px">Back</button></div>'+
+    '<div class="upgrade-page">'+
+    '<div style="margin-bottom:14px">'+
+      '<div style="font-size:15px;font-weight:500;margin-bottom:4px">Upgrade to full PMS</div>'+
+      '<div style="font-size:12px;color:var(--text-secondary)">Everything you have stays exactly as it is.</div>'+
+    '</div>'+
+    '<div class="carry-box"><strong style="display:block;font-weight:500;margin-bottom:5px">What carries over</strong>'+
+    'Patient records - Prescriptions - Vitals history - Drug catalog (drugs without inventory just need stock levels added when you\'re ready)</div>'+
+    '<div style="font-size:11px;color:var(--text-secondary);font-weight:500;margin-bottom:8px">Choose a plan</div>'+
+    plansHtml+
+    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
+      '<button class="btn btn-primary" style="flex:1;min-width:140px" onclick="alert(\'In the live product, this completes the upgrade and unlocks POS, inventory, and analytics.\')">Upgrade now</button>'+
+      '<button class="btn" onclick="setFlow(\'rx\')">Not now</button>'+
+    '</div></div>';
+}
+function pickPlan(id){selectedPlan=id;renderUpgrade();}
+render();
+</script>
+</body>
+</html>
