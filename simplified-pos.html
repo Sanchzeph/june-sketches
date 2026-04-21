@@ -111,8 +111,8 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#edf2f7;padding:1
       <span id="premium-badge" style="display:none;font-size:11px;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 9px;font-weight:500;border:1px solid #fcd34d;">★ Premium pricing on</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <span style="font-size:12px;color:#718096;">Walk-in Customer</span>
-      <button style="font-size:12px;background:#028090;color:#fff;border:none;border-radius:7px;padding:5px 12px;cursor:pointer;font-weight:500;font-family:inherit;">Select Customer</button>
+      <span style="font-size:12px;color:#718096;" id="customer-label">Walk-in Customer</span>
+      <button onclick="selectCustomer()" style="font-size:12px;background:#028090;color:#fff;border:none;border-radius:7px;padding:5px 12px;cursor:pointer;font-weight:500;font-family:inherit;">Select Customer</button>
     </div>
   </div>
 
@@ -162,10 +162,15 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#edf2f7;padding:1
         <div class="extra-wrap" id="disc-wrap"><input type="number" class="extra-input" id="disc-val" placeholder="Discount amount (₦)" oninput="calcTotal()" /></div>
         <div class="extra-wrap" id="consult-wrap"><input type="number" class="extra-input" id="consult-val" placeholder="Consultation fee (₦)" oninput="calcTotal()" /></div>
         <div class="pay-label">Payment method</div>
-        <div class="pay-btns">
+        <div class="pay-btns" style="grid-template-columns:1fr 1fr 1fr 1fr;">
           <button class="pay-btn" id="pb-cash" onclick="togglePay(this,'cash')">Cash</button>
           <button class="pay-btn" id="pb-transfer" onclick="togglePay(this,'transfer')">Transfer</button>
           <button class="pay-btn" id="pb-card" onclick="togglePay(this,'card')">Card</button>
+          <button class="pay-btn" id="pb-credit" onclick="togglePay(this,'credit')" style="border-color:#e9d8fd;color:#553c9a;">Credit</button>
+        </div>
+        <div id="credit-notice" style="display:none;background:#faf5ff;border:1px solid #d6bcfa;border-radius:6px;padding:7px 10px;margin-bottom:6px;font-size:11px;color:#553c9a;">
+          Credit sales require a named customer.
+          <span onclick="selectCustomer()" style="font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">Select customer →</span>
         </div>
         <div class="split-box" id="split-box">
           <div class="split-row"><label id="sl1">Method 1</label><input type="number" class="split-input" id="sa1" placeholder="Enter amount" oninput="calcSplitBal()" /></div>
@@ -180,7 +185,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#edf2f7;padding:1
 <div class="success-overlay" id="success">
   <div class="success-card">
     <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
-    <div style="font-size:15px;font-weight:600;color:#1a202c;">Payment successful</div>
+    <div style="font-size:15px;font-weight:600;color:#1a202c;" id="success-title">Payment successful</div>
     <div style="font-size:12px;color:#718096;margin-top:4px;" id="success-sub"></div>
     <div class="s-actions" style="flex-direction:column;gap:7px;">
       <div style="display:flex;gap:7px;">
@@ -207,14 +212,27 @@ const drugs=[
   {id:10,brand:'Enox Injection',name:'Enoxaparin 40mg',cat:'Injections',type:'injection',stock:120,prices:{Unit:4500,Packet:45000,Box:450000,Carton:1800000}},
   {id:11,brand:'Sucraflate Exact',name:'Sucralfate 1g',cat:'Other',type:'tablet',stock:200,prices:{Unit:50000,Packet:500000,Box:5000000,Carton:20000000}},
 ];
-// premiumOn is set by the store-level setting, not toggled on the POS itself
-// Set to true here to simulate a store that has it enabled
-let cart={},payMethods=[],activeCat='All',premiumOn=true;
+let cart={},payMethods=[],activeCat='All',premiumOn=true,customerName='Walk-in Customer',customerSet=false;
 function fmt(n){return'₦'+Math.round(n).toLocaleString();}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 
 // Show badge in header if premium pricing is active for this store
 if(premiumOn){document.getElementById('premium-badge').style.display='inline-block';}
+
+function selectCustomer(){
+  // In production this opens the customer selector. Here we simulate picking one.
+  customerName='Mrs. Adeola Bello';
+  customerSet=true;
+  document.getElementById('customer-label').textContent=customerName;
+  document.getElementById('customer-label').style.color='#1a202c';
+  document.getElementById('customer-label').style.fontWeight='600';
+  // If credit was already tapped, activate it now
+  if(payMethods.includes('credit')){
+    document.getElementById('credit-notice').style.display='none';
+    document.getElementById('split-box').style.display='none';
+    updateBtn();
+  }
+}
 
 function filterCat(cat,el){activeCat=cat;document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderGrid();}
 
@@ -292,8 +310,32 @@ function renderCart(){
 function updateAll(){renderGrid();renderCart();calcTotal();}
 
 function togglePay(btn,m){
+  // Credit cannot be combined with other methods
+  if(m==='credit'){
+    const isSelected=payMethods.includes('credit');
+    payMethods=isSelected?[]:['credit'];
+    document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected','multi-sel'));
+    if(!isSelected){
+      btn.classList.add('selected');
+      btn.style.borderColor='#805ad5';btn.style.background='#805ad5';btn.style.color='#fff';
+      document.getElementById('split-box').style.display='none';
+      // Show notice if no customer selected
+      document.getElementById('credit-notice').style.display=customerSet?'none':'block';
+    } else {
+      btn.style.borderColor='';btn.style.background='';btn.style.color='';
+      document.getElementById('credit-notice').style.display='none';
+    }
+    updateBtn();return;
+  }
+  // If switching away from credit, clear it
+  if(payMethods.includes('credit')){
+    payMethods=[];
+    const cb=document.getElementById('pb-credit');
+    cb.classList.remove('selected');cb.style.borderColor='#e9d8fd';cb.style.background='';cb.style.color='#553c9a';
+    document.getElementById('credit-notice').style.display='none';
+  }
   const idx=payMethods.indexOf(m);if(idx>-1){payMethods.splice(idx,1);}else{payMethods.push(m);}
-  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected','multi-sel'));
+  document.querySelectorAll('.pay-btn:not(#pb-credit)').forEach(b=>b.classList.remove('selected','multi-sel'));
   if(payMethods.length===1)document.getElementById('pb-'+payMethods[0]).classList.add('selected');
   else if(payMethods.length>1)payMethods.forEach(p=>document.getElementById('pb-'+p).classList.add('multi-sel'));
   const sb=document.getElementById('split-box');
@@ -303,15 +345,34 @@ function togglePay(btn,m){
 }
 
 function calcSplitBal(){const t=grandTotal();const a=parseFloat(document.getElementById('sa1').value)||0;document.getElementById('sa2').value=Math.max(0,t-a)||'';updateBtn();}
-function updateBtn(){const hi=Object.keys(cart).length>0;const hp=payMethods.length>0;const so=payMethods.length<2||(parseFloat(document.getElementById('sa1').value)||0)>0;document.getElementById('complete-btn').disabled=!(hi&&hp&&so);}
-function completeSale(){const t=grandTotal();const label=payMethods.length>1?payMethods.map(cap).join(' + '):cap(payMethods[0]||'');document.getElementById('success-sub').textContent=label+' · '+fmt(t);document.getElementById('success').style.display='flex';}
+
+function updateBtn(){
+  const hasItems=Object.keys(cart).length>0;
+  const hasPay=payMethods.length>0;
+  const splitOk=payMethods.length<2||(parseFloat(document.getElementById('sa1').value)||0)>0;
+  const creditOk=!payMethods.includes('credit')||customerSet;
+  document.getElementById('complete-btn').disabled=!(hasItems&&hasPay&&splitOk&&creditOk);
+}
+
+function completeSale(){
+  const t=grandTotal();
+  const isCredit=payMethods.includes('credit');
+  const label=isCredit?`Credit — ${customerName}`:payMethods.length>1?payMethods.map(cap).join(' + '):cap(payMethods[0]||'');
+  document.getElementById('success-title').textContent=isCredit?'Sale recorded on credit':'Payment successful';
+  document.getElementById('success-sub').textContent=label+' · '+fmt(t);
+  document.getElementById('success').style.display='flex';
+}
 
 function newSale(){
   cart={};payMethods=[];
   document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected','multi-sel'));
+  const cb=document.getElementById('pb-credit');
+  cb.style.borderColor='#e9d8fd';cb.style.background='';cb.style.color='#553c9a';
   document.getElementById('split-box').style.display='none';
+  document.getElementById('credit-notice').style.display='none';
   document.getElementById('sa1').value='';document.getElementById('sa2').value='';
   document.getElementById('success').style.display='none';
+  document.getElementById('success-title').textContent='Payment successful';
   document.getElementById('disc-chk').checked=false;document.getElementById('consult-chk').checked=false;
   toggleDiscount(false);toggleConsult(false);
   updateAll();
