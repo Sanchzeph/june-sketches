@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June — Sidebar & Notifications Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #f5f5f3; color: #111; min-height: 100vh; }
+
+/* ── TAB SWITCHER ── */
+.demo-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 16px 20px 0;
+  background: #eee;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #ddd;
+}
+.demo-tab {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 6px 6px 0 0;
+  border: none;
+  background: #ddd;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.demo-tab.active { background: #fff; color: #111; border-bottom: 2px solid #fff; }
+
+.demo-section { display: none; }
+.demo-section.active { display: block; }
+
+/* ══════════════════════════════
+   SIDEBAR DEMO
+══════════════════════════════ */
+.app-frame {
+  display: flex;
+  height: calc(100vh - 45px);
+  background: #f5f5f3;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #fff;
+  border-right: 0.5px solid rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  transition: width 0.3s ease, min-width 0.3s ease;
+}
+
+.sidebar.collapsed {
+  width: 60px;
+  min-width: 60px;
+}
+
+.sidebar.collapsed {
+  width: 56px;
+  min-width: 56px;
+}
+
+/* Collapsed: hide all text and labels */
+.sidebar.collapsed .role-chip,
+.sidebar.collapsed .nav-group-label,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-expand,
+.sidebar.collapsed .analytics-sub {
+  display: none;
+}
+
+/* Collapsed: centre icons */
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 10px 0;
+  margin: 1px 6px;
+  gap: 0;
+}
+
+.sidebar.collapsed .nav-pinned .nav-item {
+  justify-content: center;
+  padding: 10px 0;
+  margin: 1px 6px;
+  gap: 0;
+}
+
+.sidebar.collapsed .sidebar-top {
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.sidebar.collapsed .logo-row { margin: 0; }
+.sidebar.collapsed .nav-divider { margin: 4px 8px; }
+
+.sidebar-top {
+  padding: 16px 16px 12px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+}
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #111;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #00C896;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.role-chip {
+  background: #E1F5EE;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.role-chip-label { font-size: 10px; color: #0F6E56; font-weight: 500; letter-spacing: 0.04em; }
+.role-chip-type {
+  font-size: 12px;
+  color: #111;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.role-dot { width: 7px; height: 7px; border-radius: 50%; background: #00C896; display: inline-block; }
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 0;
+}
+
+.sidebar-nav::-webkit-scrollbar { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 3px; }
+
+/* NAV ITEMS */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 1px 8px;
+  transition: background 0.12s;
+  font-size: 13px;
+  color: #444;
+  font-weight: 400;
+  text-decoration: none;
+  position: relative;
+}
+
+.nav-item:hover { background: #f5f5f3; color: #111; }
+.nav-item.active { background: #00C896; color: #fff; font-weight: 500; }
+.nav-item.active .nav-icon { color: #fff; }
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-icon { color: #fff; }
+.nav-item:hover .nav-icon { color: #444; }
+
+/* PINNED TOP 3 */
+.nav-pinned {
+  padding: 6px 8px 4px;
+}
+
+.nav-pinned .nav-item {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111;
+  padding: 10px 16px;
+}
+
+.nav-pinned .nav-item .nav-icon { color: #555; font-size: 15px; }
+.nav-pinned .nav-item:hover { background: #f0f0ee; }
+.nav-pinned .nav-item.active { background: #00C896; color: #fff; }
+
+/* DIVIDER */
+.nav-divider {
+  height: 0.5px;
+  background: rgba(0,0,0,0.06);
+  margin: 6px 16px;
+}
+
+/* GROUP LABEL */
+.nav-group-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #bbb;
+  padding: 10px 24px 4px;
+  font-weight: 500;
+}
+
+/* SIDEBAR ACCOUNT */
+.sidebar-account {
+  border-top: 0.5px solid rgba(0,0,0,0.06);
+  padding: 6px 8px;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 0.5px solid rgba(0,0,0,0.08);
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bell-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background 0.12s;
+}
+
+.bell-btn:hover { background: #f5f5f3; }
+
+.bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #E24B4A;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  color: #111;
+  font-weight: 500;
+}
+
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #00C896;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.page-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #bbb;
+  font-size: 13px;
+  text-align: center;
+  gap: 8px;
+}
+
+.page-hint {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+
+/* ══════════════════════════════
+   NOTIFICATION PANEL DEMO
+══════════════════════════════ */
+.notif-demo {
+  display: flex;
+  gap: 32px;
+  padding: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  background: #f5f5f3;
+  min-height: calc(100vh - 45px);
+  align-items: flex-start;
+}
+
+.notif-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #aaa;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+/* BELL DROPDOWN */
+.notif-dropdown {
+  width: 340px;
+  background: #fff;
+  border-radius: 14px;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.07);
+}
+
+.notif-dropdown-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111;
+}
+
+.notif-mark-all {
+  font-size: 11px;
+  color: #00C896;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  padding: 0;
+}
+
+/* GROUPED NOTIFICATION ITEMS */
+.notif-group {
+  border-bottom: 0.5px solid rgba(0,0,0,0.05);
+}
+
+.notif-group:last-of-type { border-bottom: none; }
+
+.notif-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.notif-group-header:hover { background: #fafafa; }
+
+.notif-group-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.notif-group-icon.red { background: #FCEBEB; }
+.notif-group-icon.amber { background: #FEF3E2; }
+.notif-group-icon.teal { background: #E1F5EE; }
+
+.notif-group-body { flex: 1; }
+
+.notif-group-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 2px;
+}
+
+.notif-group-meta {
+  font-size: 11px;
+  color: #aaa;
+}
+
+.notif-group-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.notif-count-badge {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 20px;
+  min-width: 28px;
+  text-align: center;
+}
+
+.notif-count-badge.red { background: #FCEBEB; color: #A32D2D; }
+.notif-count-badge.amber { background: #FEF3E2; color: #8A5A00; }
+.notif-count-badge.teal { background: #E1F5EE; color: #0F6E56; }
+
+.notif-chevron {
+  font-size: 10px;
+  color: #ccc;
+  transition: transform 0.2s;
+}
+
+.notif-chevron.open { transform: rotate(180deg); }
+
+/* EXPANDED ITEM LIST */
+.notif-item-list {
+  display: none;
+  background: #fafafa;
+  border-top: 0.5px solid rgba(0,0,0,0.05);
+}
+
+.notif-item-list.open { display: block; }
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 16px 9px 24px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.04);
+}
+
+.notif-item:last-child { border-bottom: none; }
+
+.notif-item-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.notif-item-dot.red { background: #E24B4A; }
+.notif-item-dot.amber { background: #BA7517; }
+.notif-item-dot.teal { background: #00C896; }
+
+.notif-item-body { flex: 1; }
+
+.notif-item-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: #111;
+}
+
+.notif-item-detail {
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 1px;
+  font-family: 'DM Mono', monospace;
+}
+
+.notif-item-level {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 20px;
+  font-weight: 500;
+  margin-top: 3px;
+  display: inline-block;
+}
+
+.notif-item-level.critical { background: #FCEBEB; color: #A32D2D; }
+.notif-item-level.low { background: #FEF3E2; color: #8A5A00; }
+.notif-item-level.d30 { background: #FCEBEB; color: #A32D2D; }
+.notif-item-level.d60 { background: #FEF3E2; color: #8A5A00; }
+.notif-item-level.d90 { background: #E1F5EE; color: #0F6E56; }
+
+.notif-see-more {
+  padding: 8px 16px 10px 24px;
+  font-size: 11px;
+  color: #00C896;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.notif-dropdown-footer {
+  padding: 10px 16px;
+  border-top: 0.5px solid rgba(0,0,0,0.07);
+  text-align: center;
+}
+
+.notif-view-all {
+  font-size: 12px;
+  font-weight: 500;
+  color: #00C896;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  width: 100%;
+  padding: 6px;
+  border-radius: 6px;
+  transition: background 0.12s;
+}
+
+.notif-view-all:hover { background: #E1F5EE; }
+
+.notif-unread-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00C896;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+
+/* ══════════════════════════════
+   EMAIL REDESIGN
+══════════════════════════════ */
+.email-demo {
+  padding: 28px;
+  background: #f5f5f3;
+  min-height: calc(100vh - 45px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.email-wrap {
+  width: 100%;
+  max-width: 600px;
+  background: #fff;
+  border-radius: 0;
+  overflow: hidden;
+  border: 0.5px solid rgba(0,0,0,0.1);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+}
+
+.email-header {
+  background: #111;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.email-logo {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #00C896;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #00C896;
+  font-weight: 900;
+  font-family: 'DM Mono', monospace;
+}
+
+.email-header-text {}
+.email-header-brand { font-size: 16px; font-weight: 700; color: #fff; }
+.email-header-sub { font-size: 11px; color: #555; margin-top: 1px; }
+
+.email-hero {
+  background: linear-gradient(135deg, #0f1f1a 0%, #152d26 100%);
+  padding: 28px 32px;
+  border-bottom: 1px solid rgba(0,200,150,0.2);
+}
+
+.email-hero-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #00C896;
+  margin-bottom: 6px;
+}
+
+.email-hero-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.email-hero-date { font-size: 12px; color: #555; }
+
+.email-hero-stats {
+  display: flex;
+  gap: 0;
+  margin-top: 20px;
+}
+
+.email-stat {
+  flex: 1;
+  text-align: center;
+  padding: 14px 8px;
+  border-right: 0.5px solid rgba(255,255,255,0.06);
+}
+
+.email-stat:last-child { border-right: none; }
+
+.email-stat-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1;
+}
+
+.email-stat-value.red { color: #E24B4A; }
+.email-stat-value.amber { color: #F0A500; }
+.email-stat-value.teal { color: #00C896; }
+
+.email-stat-label { font-size: 10px; color: #555; margin-top: 4px; letter-spacing: 0.04em; }
+
+.email-body { padding: 28px 32px; }
+
+.email-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.07);
+}
+
+.email-section-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.email-section-icon.red { background: #FCEBEB; }
+.email-section-icon.amber { background: #FEF3E2; }
+
+.email-section-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111;
+  flex: 1;
+}
+
+.email-section-count {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.email-section-count.red { background: #FCEBEB; color: #A32D2D; }
+.email-section-count.amber { background: #FEF3E2; color: #8A5A00; }
+
+/* CRITICAL BLOCK */
+.email-critical-block {
+  background: #fff8f8;
+  border: 0.5px solid rgba(226,75,74,0.2);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.email-critical-label {
+  background: #FCEBEB;
+  padding: 5px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #A32D2D;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.email-drug-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.05);
+}
+
+.email-drug-row:last-child { border-bottom: none; }
+
+.email-drug-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111;
+}
+
+.email-drug-store {
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 1px;
+}
+
+.email-drug-stats {
+  text-align: right;
+}
+
+.email-drug-stock {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #E24B4A;
+  font-weight: 500;
+}
+
+.email-drug-min {
+  font-size: 10px;
+  color: #bbb;
+  margin-top: 1px;
+}
+
+/* LOW BLOCK */
+.email-low-block {
+  background: #fffdf5;
+  border: 0.5px solid rgba(186,117,23,0.2);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.email-low-label {
+  background: #FEF3E2;
+  padding: 5px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #8A5A00;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* EXPIRY SECTION */
+.email-expiry-block {
+  background: #fffdf5;
+  border: 0.5px solid rgba(186,117,23,0.15);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.email-expiry-tier {
+  padding: 5px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.email-expiry-tier.d30 { background: #FCEBEB; color: #A32D2D; }
+.email-expiry-tier.d60 { background: #FEF3E2; color: #8A5A00; }
+
+.email-overflow-note {
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #aaa;
+  font-style: italic;
+  border-top: 0.5px solid rgba(0,0,0,0.05);
+}
+
+.email-cta-wrap {
+  text-align: center;
+  margin: 24px 0 8px;
+}
+
+.email-cta {
+  display: inline-block;
+  background: #00C896;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.email-footer {
+  background: #f9f9f7;
+  border-top: 0.5px solid rgba(0,0,0,0.07);
+  padding: 16px 32px;
+  text-align: center;
+}
+
+.email-footer-text { font-size: 11px; color: #bbb; line-height: 1.6; }
+.email-footer-link { color: #00C896; text-decoration: none; }
+
+
+/* SUB-NAV ITEMS */
+.nav-sub {
+  padding: 7px 16px 7px 36px !important;
+  font-size: 12px !important;
+  color: #666 !important;
+  margin: 0px 8px !important;
+}
+.nav-sub .nav-icon { color: #aaa !important; }
+.nav-sub:hover { background: #f5f5f3; color: #111 !important; }
+.nav-sub.active { background: #E1F5EE !important; color: #0F6E56 !important; font-weight: 500 !important; }
+.nav-sub.active .nav-icon { color: #0F6E56 !important; }
+.sidebar.collapsed .nav-sub { display: none !important; }
+
+/* FULL NOTIFICATIONS PAGE */
+.fchip {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 0.5px solid rgba(0,0,0,0.12);
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.fchip:hover { background: #f0f0ee; }
+.fchip.active { background: #00C896; color: #fff; border-color: #00C896; }
+
+.fn-card {
+  border: 0.5px solid rgba(0,0,0,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  transition: border-color 0.12s;
+}
+.fn-card:hover { border-color: rgba(0,200,150,0.25); }
+.fn-card.read { background: #fafaf9; }
+
+.fn-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.fn-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.fn-card-icon.red { background: #FCEBEB; }
+.fn-card-icon.amber { background: #FEF3E2; }
+.fn-card-icon.teal { background: #E1F5EE; }
+
+.fn-card-body { flex: 1; min-width: 0; }
+
+.fn-card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111;
+}
+.fn-card.read .fn-card-title { font-weight: 400; color: #555; }
+
+.fn-card-preview {
+  font-size: 12px;
+  color: #888;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fn-card-time {
+  font-size: 11px;
+  color: #bbb;
+  margin-top: 3px;
+}
+
+.fn-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: #f0f0ee;
+  color: #777;
+  white-space: nowrap;
+}
+
+.fn-chevron {
+  font-size: 10px;
+  color: #ccc;
+  transition: transform 0.2s;
+  margin-top: 4px;
+}
+.fn-chevron.open { transform: rotate(180deg); }
+
+.fn-card-detail { display: none; }
+.fn-card-detail.open { display: block; }
+
+.fn-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+
+.fn-action-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.12s;
+}
+.fn-action-btn:hover { opacity: 0.8; }
+.fn-action-btn.teal { background: #E1F5EE; color: #0F6E56; border: none; }
+.fn-action-btn.red { background: #FCEBEB; color: #A32D2D; border: none; }
+</style>
+</head>
+<body>
+
+<!-- ── DEMO TABS ── -->
+<div class="demo-tabs">
+  <button class="demo-tab active" onclick="switchTab('sidebar', this)">Sidebar</button>
+  <button class="demo-tab" onclick="switchTab('notifications', this)">Notification panel</button>
+  <button class="demo-tab" onclick="switchTab('email', this)">Email alert</button>
+</div>
+
+<!-- ══════════════════════════════
+     TAB 1: SIDEBAR
+══════════════════════════════ -->
+<div class="demo-section active" id="tab-sidebar">
+<div class="app-frame">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-row">
+        <div class="logo-mark">+j</div>
+      </div>
+      <div class="role-chip">
+        <div class="role-chip-label">Role: Owner</div>
+        <div class="role-chip-type"><span class="role-dot"></span> Hybrid</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+
+      <!-- TOP 3 -->
+      <div class="nav-pinned">
+
+        <div class="nav-item active" onclick="setActive(this, 'Point of Sale')">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </span>
+          <span class="nav-label">Point of Sale</span>
+        </div>
+
+        <div class="nav-item" onclick="setActive(this, 'Inventory')">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <span class="nav-label">Inventory</span>
+        </div>
+
+        <div class="nav-item" onclick="setActive(this, 'Analytics'); toggleAnalytics(event)">
+          <span class="nav-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <span class="nav-label" style="flex:1;">Analytics</span>
+          <span class="nav-expand" id="analyticsChevron" style="font-size:10px;color:#bbb;transition:transform 0.2s;">▾</span>
+        </div>
+
+        <!-- ANALYTICS SUB-ITEMS -->
+        <div class="analytics-sub" id="analyticsSub" style="display:none;">
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Drug Movement')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+            <span class="nav-label">Drug movement</span>
+          </div>
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Cross-Branch Inventory')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <span class="nav-label">Cross-branch</span>
+          </div>
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Drug Priority')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+            <span class="nav-label">Drug priority</span>
+          </div>
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Branch Performance')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <span class="nav-label">Branch performance</span>
+          </div>
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Sales Heatmaps')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <span class="nav-label">Sales heatmaps</span>
+          </div>
+          <div class="nav-item nav-sub" onclick="setActive(this, 'Gross Profit')">
+            <span class="nav-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="nav-label">Gross profit</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- DASHBOARD -->
+      <div class="nav-item" onclick="setActive(this, 'Dashboard')" style="margin-top:2px;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </span>
+        <span class="nav-label">Dashboard</span>
+      </div>
+
+      <div class="nav-divider" style="margin-top:6px;"></div>
+
+      <!-- PHARMACY -->
+      <div class="nav-group-label">Pharmacy</div>
+      <div class="nav-item" onclick="setActive(this, 'Drugs')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v3"/><circle cx="18" cy="18" r="3"/><path d="m22 22-1.5-1.5"/></svg>
+        </span>
+        <span class="nav-label">Drugs</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Patients')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span class="nav-label">Patients</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Suppliers')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </span>
+        <span class="nav-label">Suppliers</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Stores')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        <span class="nav-label">Stores</span>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- ADMINISTRATION -->
+      <div class="nav-group-label">Administration</div>
+      <div class="nav-item" onclick="setActive(this, 'Staff')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="nav-label">Staff</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Role management')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span class="nav-label">Role management</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Subscription')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </span>
+        <span class="nav-label">Subscription</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Enterprise features')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <span class="nav-label">Enterprise features</span>
+      </div>
+
+    </div>
+
+    <!-- ACCOUNT -->
+    <div class="sidebar-account">
+      <div class="nav-divider" style="margin:4px 8px 6px;"></div>
+      <div class="nav-item" onclick="setActive(this, 'Profile')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span class="nav-label">Profile</span>
+      </div>
+      <div class="nav-item" onclick="setActive(this, 'Settings')">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="nav-label">Settings</span>
+      </div>
+      <div class="nav-item" style="color:#E24B4A;" onclick="setActive(this, 'Logout')">
+        <span class="nav-icon" style="color:#E24B4A;">⇤</span> Logout
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="top-bar">
+      <div style="font-size:14px;font-weight:500;color:#111;" id="pageTitle">Point of Sale</div>
+      <div class="top-bar-right">
+        <button class="bell-btn" title="Notifications">
+          🔔
+          <span class="bell-badge">70</span>
+        </button>
+        <div class="user-chip">
+          <div class="user-avatar">A</div>
+          Aisosa Osagie
+        </div>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="page-hint">⊡</div>
+      <div style="font-size:14px;font-weight:500;color:#888;" id="pageHint">POS loads here</div>
+      <div style="font-size:12px;color:#ccc;">Click any sidebar item to navigate</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════
+     TAB 2: NOTIFICATION PANEL
+══════════════════════════════ -->
+<div class="demo-section" id="tab-notifications">
+<div class="notif-demo" style="align-items:flex-start;gap:40px;padding:28px;justify-content:center;flex-wrap:wrap;">
+
+  <!-- BELL DROPDOWN -->
+  <div>
+    <div class="notif-label">Bell dropdown (top bar)</div>
+    <div class="notif-dropdown">
+      <div class="notif-dropdown-header">
+        <span class="notif-dropdown-title">Notifications</span>
+        <button class="notif-mark-all">Mark all read</button>
+      </div>
+      <div class="notif-group">
+        <div class="notif-group-header" onclick="toggleGroup('lowstock')">
+          <div class="notif-group-icon red">📦</div>
+          <div class="notif-group-body">
+            <div class="notif-group-name">Low stock alert</div>
+            <div class="notif-group-meta">Today, 6:01 AM · 459 items</div>
+          </div>
+          <div class="notif-group-right">
+            <span class="notif-count-badge red">459</span>
+            <span class="notif-chevron" id="chevron-lowstock">▾</span>
+          </div>
+        </div>
+        <div class="notif-item-list" id="group-lowstock">
+          <div class="notif-item">
+            <div class="notif-item-dot red"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">Sedal</div>
+              <div class="notif-item-detail">Stock: 0 · Min: 10</div>
+              <span class="notif-item-level critical">Critical</span>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-item-dot red"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">OD</div>
+              <div class="notif-item-detail">Stock: 0 · Min: 150</div>
+              <span class="notif-item-level critical">Critical</span>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-item-dot amber"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">Kellogs Cornflakes</div>
+              <div class="notif-item-detail">Stock: 5 · Min: 15</div>
+              <span class="notif-item-level low">Low</span>
+            </div>
+          </div>
+          <button class="notif-see-more">See all 459 items →</button>
+        </div>
+      </div>
+      <div class="notif-group">
+        <div class="notif-group-header" onclick="toggleGroup('expiry')">
+          <div class="notif-group-icon amber">⏱</div>
+          <div class="notif-group-body">
+            <div class="notif-group-name">Near expiry alert</div>
+            <div class="notif-group-meta">Today, 6:01 AM · 38 items</div>
+          </div>
+          <div class="notif-group-right">
+            <span class="notif-count-badge amber">38</span>
+            <span class="notif-chevron" id="chevron-expiry">▾</span>
+          </div>
+        </div>
+        <div class="notif-item-list" id="group-expiry">
+          <div class="notif-item">
+            <div class="notif-item-dot red"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">Amoxicillin 500mg</div>
+              <div class="notif-item-detail">Expires in 12 days</div>
+              <span class="notif-item-level d30">&lt;30 days</span>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-item-dot amber"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">Metformin 850mg</div>
+              <div class="notif-item-detail">Expires in 44 days</div>
+              <span class="notif-item-level d60">30-60 days</span>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-item-dot teal"></div>
+            <div class="notif-item-body">
+              <div class="notif-item-name">Vitamin C 1000mg</div>
+              <div class="notif-item-detail">Expires in 72 days</div>
+              <span class="notif-item-level d90">60-90 days</span>
+            </div>
+          </div>
+          <button class="notif-see-more">See all 38 items →</button>
+        </div>
+      </div>
+      <div class="notif-group">
+        <div class="notif-group-header">
+          <div class="notif-group-icon teal">✓</div>
+          <div class="notif-group-body">
+            <div class="notif-group-name">Subscription renewed</div>
+            <div class="notif-group-meta">Apr 1, 2026</div>
+          </div>
+          <div class="notif-group-right">
+            <div class="notif-unread-dot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="notif-dropdown-footer">
+        <button class="notif-view-all">View all notifications</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL NOTIFICATIONS PAGE -->
+  <div style="width:560px;">
+    <div class="notif-label">Full notifications page (sidebar link)</div>
+    <div style="background:#fff;border:0.5px solid rgba(0,0,0,0.08);border-radius:14px;overflow:hidden;">
+
+      <!-- PAGE HEADER -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:0.5px solid rgba(0,0,0,0.07);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:15px;font-weight:500;color:#111;">Notifications</span>
+          <span style="background:#E24B4A;color:#fff;font-size:10px;font-family:'DM Mono',monospace;font-weight:700;padding:2px 7px;border-radius:20px;">70</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button style="font-family:'DM Sans',sans-serif;font-size:12px;color:#00C896;background:none;border:0.5px solid #00C896;border-radius:7px;padding:6px 14px;cursor:pointer;">Mark all read</button>
+          <button style="font-family:'DM Sans',sans-serif;font-size:12px;color:#fff;background:#00C896;border:none;border-radius:7px;padding:6px 14px;cursor:pointer;font-weight:500;">Send notification</button>
+        </div>
+      </div>
+
+      <!-- FILTER CHIPS -->
+      <div style="display:flex;gap:6px;padding:12px 20px;flex-wrap:wrap;border-bottom:0.5px solid rgba(0,0,0,0.06);">
+        <button class="fchip active" onclick="setChip(this)">All</button>
+        <button class="fchip" onclick="setChip(this)">Unread</button>
+        <button class="fchip" onclick="setChip(this)">Low Stock</button>
+        <button class="fchip" onclick="setChip(this)">Near Expiry</button>
+        <button class="fchip" onclick="setChip(this)">Pharmacy Alert</button>
+        <button class="fchip" onclick="setChip(this)">Staff</button>
+        <button class="fchip" onclick="setChip(this)">Admin Alert</button>
+        <button class="fchip" onclick="setChip(this)">Payments</button>
+        <button class="fchip" onclick="setChip(this)">Welcome</button>
+      </div>
+
+      <!-- NOTIFICATION CARDS -->
+      <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;">
+
+        <!-- CARD 1: LOW STOCK - COLLAPSED -->
+        <div class="fn-card" id="fn-card-1">
+          <div class="fn-card-header" onclick="toggleCard('fn-card-1')">
+            <div class="fn-card-icon red">📦</div>
+            <div class="fn-card-body">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span class="fn-card-title">Daily Stock Alert Summary</span>
+                <span class="notif-item-level critical" style="margin:0;">Unread</span>
+                <span class="fn-tag">Low Stock</span>
+              </div>
+              <div class="fn-card-preview">459 items low · 12 critical at zero stock</div>
+              <div class="fn-card-time">Today, 6:01 AM</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+              <span class="notif-count-badge red">459</span>
+              <span class="fn-chevron" id="fn-chev-1">▾</span>
+            </div>
+          </div>
+          <!-- EXPANDED DETAIL -->
+          <div class="fn-card-detail" id="fn-detail-1">
+            <div style="padding:12px 16px 4px;border-top:0.5px solid rgba(0,0,0,0.06);">
+              <div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#E24B4A;background:#FCEBEB;padding:4px 10px;border-radius:5px;display:inline-block;margin-bottom:8px;">Critical - stock at zero</div>
+              <div class="notif-item" style="padding:7px 0;"><div class="notif-item-dot red"></div><div class="notif-item-body"><div class="notif-item-name">Sedal</div><div class="notif-item-detail">Stock: 0 · Min: 10</div></div></div>
+              <div class="notif-item" style="padding:7px 0;border-bottom:none;"><div class="notif-item-dot red"></div><div class="notif-item-body"><div class="notif-item-name">OD</div><div class="notif-item-detail">Stock: 0 · Min: 150</div></div></div>
+              <div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#8A5A00;background:#FEF3E2;padding:4px 10px;border-radius:5px;display:inline-block;margin:10px 0 8px;">Low - below threshold</div>
+              <div class="notif-item" style="padding:7px 0;"><div class="notif-item-dot amber"></div><div class="notif-item-body"><div class="notif-item-name">Kellogs Cornflakes</div><div class="notif-item-detail">Stock: 5 · Min: 15</div></div></div>
+              <div class="notif-item" style="padding:7px 0;border-bottom:none;"><div class="notif-item-dot amber"></div><div class="notif-item-body"><div class="notif-item-name">Doxycap</div><div class="notif-item-detail">Stock: 28 · Min: 30</div></div></div>
+              <button class="notif-see-more" style="padding:8px 0 4px;">See all 459 items →</button>
+            </div>
+            <div class="fn-card-actions">
+              <button class="fn-action-btn teal">Mark as read</button>
+              <button class="fn-action-btn red">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: NEAR EXPIRY -->
+        <div class="fn-card" id="fn-card-2">
+          <div class="fn-card-header" onclick="toggleCard('fn-card-2')">
+            <div class="fn-card-icon amber">⏱</div>
+            <div class="fn-card-body">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span class="fn-card-title">Near Expiry Alert</span>
+                <span class="notif-item-level critical" style="margin:0;">Unread</span>
+                <span class="fn-tag">Near Expiry</span>
+              </div>
+              <div class="fn-card-preview">38 items expiring · 5 within 30 days</div>
+              <div class="fn-card-time">Today, 6:01 AM</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+              <span class="notif-count-badge amber">38</span>
+              <span class="fn-chevron" id="fn-chev-2">▾</span>
+            </div>
+          </div>
+          <div class="fn-card-detail" id="fn-detail-2">
+            <div style="padding:12px 16px 4px;border-top:0.5px solid rgba(0,0,0,0.06);">
+              <div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#A32D2D;background:#FCEBEB;padding:4px 10px;border-radius:5px;display:inline-block;margin-bottom:8px;">&lt;30 days</div>
+              <div class="notif-item" style="padding:7px 0;border-bottom:none;"><div class="notif-item-dot red"></div><div class="notif-item-body"><div class="notif-item-name">Amoxicillin 500mg</div><div class="notif-item-detail">Expires in 12 days</div></div></div>
+              <div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#8A5A00;background:#FEF3E2;padding:4px 10px;border-radius:5px;display:inline-block;margin:10px 0 8px;">30-60 days</div>
+              <div class="notif-item" style="padding:7px 0;border-bottom:none;"><div class="notif-item-dot amber"></div><div class="notif-item-body"><div class="notif-item-name">Metformin 850mg</div><div class="notif-item-detail">Expires in 44 days</div></div></div>
+              <button class="notif-see-more" style="padding:8px 0 4px;">See all 38 items →</button>
+            </div>
+            <div class="fn-card-actions">
+              <button class="fn-action-btn teal">Mark as read</button>
+              <button class="fn-action-btn red">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: ADMIN/SYSTEM - already read -->
+        <div class="fn-card read" id="fn-card-3">
+          <div class="fn-card-header" onclick="toggleCard('fn-card-3')">
+            <div class="fn-card-icon teal">✓</div>
+            <div class="fn-card-body">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span class="fn-card-title">Subscription renewed</span>
+                <span class="fn-tag">Admin Alert</span>
+              </div>
+              <div class="fn-card-preview">Your subscription has been renewed for another month.</div>
+              <div class="fn-card-time">Apr 1, 2026</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+              <span class="fn-chevron" id="fn-chev-3">▾</span>
+            </div>
+          </div>
+          <div class="fn-card-detail" id="fn-detail-3">
+            <div style="padding:12px 16px;border-top:0.5px solid rgba(0,0,0,0.06);font-size:13px;color:#555;line-height:1.6;">
+              Your June HealthSync subscription has been successfully renewed for April 2026. Your next billing date is May 1, 2026.
+            </div>
+            <div class="fn-card-actions">
+              <button class="fn-action-btn red">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4: STAFF -->
+        <div class="fn-card read" id="fn-card-4">
+          <div class="fn-card-header" onclick="toggleCard('fn-card-4')">
+            <div class="fn-card-icon teal">👤</div>
+            <div class="fn-card-body">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+                <span class="fn-card-title">New staff member added</span>
+                <span class="fn-tag">Staff</span>
+              </div>
+              <div class="fn-card-preview">Emeka Okafor was added as Pharmacist at Ilorin branch.</div>
+              <div class="fn-card-time">Mar 28, 2026</div>
+            </div>
+            <div style="flex-shrink:0;">
+              <span class="fn-chevron" id="fn-chev-4">▾</span>
+            </div>
+          </div>
+          <div class="fn-card-detail" id="fn-detail-4">
+            <div style="padding:12px 16px;border-top:0.5px solid rgba(0,0,0,0.06);font-size:13px;color:#555;line-height:1.6;">
+              Emeka Okafor has been added as a Pharmacist at the Big Smiles Pharma, Ilorin branch. Role: Pharmacist. Added by: Aisosa Osagie.
+            </div>
+            <div class="fn-card-actions">
+              <button class="fn-action-btn red">Delete</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════
+     TAB 3: EMAIL
+══════════════════════════════ -->
+<div class="demo-section" id="tab-email">
+<div class="email-demo">
+  <div style="margin-bottom:16px;" class="notif-label">Daily stock alert email - redesigned</div>
+  <div class="email-wrap">
+
+    <!-- HEADER -->
+    <div class="email-header">
+      <div class="email-logo">+j</div>
+      <div class="email-header-text">
+        <div class="email-header-brand">June HealthSync</div>
+        <div class="email-header-sub">junehs.io</div>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="email-hero">
+      <div class="email-hero-label">Daily report</div>
+      <div class="email-hero-title">Stock Alert Summary</div>
+      <div class="email-hero-date">Thursday, April 24, 2026 · Big Smiles For Everyone Pharmacy</div>
+      <div class="email-hero-stats">
+        <div class="email-stat">
+          <div class="email-stat-value red">459</div>
+          <div class="email-stat-label">Low stock</div>
+        </div>
+        <div class="email-stat">
+          <div class="email-stat-value amber">38</div>
+          <div class="email-stat-label">Near expiry</div>
+        </div>
+        <div class="email-stat">
+          <div class="email-stat-value red">12</div>
+          <div class="email-stat-label">Critical (stock 0)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="email-body">
+
+      <!-- LOW STOCK -->
+      <div class="email-section-title">
+        <div class="email-section-icon red">📦</div>
+        <span class="email-section-name">Low stock items</span>
+        <span class="email-section-count red">459 items</span>
+      </div>
+
+      <div class="email-critical-block">
+        <div class="email-critical-label">🚨 Critical - stock at zero</div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Sedal</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock">0 units</div>
+            <div class="email-drug-min">Min: 10</div>
+          </div>
+        </div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">OD</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock">0 units</div>
+            <div class="email-drug-min">Min: 150</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="email-low-block">
+        <div class="email-low-label">⚠ Low - below threshold</div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Kellogs Cornflakes</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock" style="color:#BA7517;">5 units</div>
+            <div class="email-drug-min">Min: 15</div>
+          </div>
+        </div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Doxycap</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock" style="color:#BA7517;">3 units</div>
+            <div class="email-drug-min">Min: 20</div>
+          </div>
+        </div>
+        <div class="email-overflow-note">+ 455 more items — view the full list in June</div>
+      </div>
+
+      <div style="height:20px;"></div>
+
+      <!-- NEAR EXPIRY -->
+      <div class="email-section-title">
+        <div class="email-section-icon amber">⏱</div>
+        <span class="email-section-name">Near expiry items</span>
+        <span class="email-section-count amber">38 items</span>
+      </div>
+
+      <div class="email-expiry-block">
+        <div class="email-expiry-tier d30">&lt; 30 days</div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Amoxicillin 500mg</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock">12 days left</div>
+            <div class="email-drug-min">Exp: May 6, 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="email-expiry-block">
+        <div class="email-expiry-tier d60">30 - 60 days</div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Metformin 850mg</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock" style="color:#BA7517;">44 days left</div>
+            <div class="email-drug-min">Exp: Jun 7, 2026</div>
+          </div>
+        </div>
+        <div class="email-drug-row">
+          <div>
+            <div class="email-drug-name">Vitamin C 1000mg</div>
+            <div class="email-drug-store">Big Smiles Pharma, Ilorin</div>
+          </div>
+          <div class="email-drug-stats">
+            <div class="email-drug-stock" style="color:#BA7517;">58 days left</div>
+            <div class="email-drug-min">Exp: Jun 21, 2026</div>
+          </div>
+        </div>
+        <div class="email-overflow-note">+ 35 more items — view the full list in June</div>
+      </div>
+
+      <!-- CTA -->
+      <div class="email-cta-wrap">
+        <a href="#" class="email-cta">View full report in June →</a>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="email-footer">
+      <div class="email-footer-text">
+        You're receiving this because stock alerts are enabled for your pharmacy.<br>
+        <a href="#" class="email-footer-link">Manage alert settings</a> &nbsp;·&nbsp;
+        <a href="#" class="email-footer-link">Unsubscribe</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── SIDEBAR COLLAPSE ──
+const sidebar = document.querySelector('.sidebar');
+let collapseTimer = null;
+
+function startCollapseTimer() {
+  clearTimeout(collapseTimer);
+  collapseTimer = setTimeout(() => {
+    sidebar.classList.add('collapsed');
+  }, 5000);
+}
+
+function expandSidebar() {
+  sidebar.classList.remove('collapsed');
+  startCollapseTimer();
+}
+
+sidebar.addEventListener('mouseenter', () => {
+  clearTimeout(collapseTimer);
+  sidebar.classList.remove('collapsed');
+});
+
+sidebar.addEventListener('mouseleave', () => {
+  startCollapseTimer();
+});
+
+// Start the timer on load
+startCollapseTimer();
+
+// ── TABS ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.demo-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.demo-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setActive(el, name) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent = name;
+  document.getElementById('pageHint').textContent = name + ' loads here';
+  expandSidebar();
+}
+
+function setChip(el) {
+  document.querySelectorAll('.fchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleCard(id) {
+  const detail = document.getElementById('fn-detail-' + id.replace('fn-card-', ''));
+  const chev = document.getElementById('fn-chev-' + id.replace('fn-card-', ''));
+  const isOpen = detail.classList.contains('open');
+  detail.classList.toggle('open', !isOpen);
+  if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+function toggleAnalytics(e) {
+  e.stopPropagation();
+  const sub = document.getElementById('analyticsSub');
+  const chevron = document.getElementById('analyticsChevron');
+  const isOpen = sub.style.display !== 'none';
+  sub.style.display = isOpen ? 'none' : 'block';
+  if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+
+function toggleGroup(id) {
+  const list = document.getElementById('group-' + id);
+  const chevron = document.getElementById('chevron-' + id);
+  if (!list) return;
+  const isOpen = list.classList.contains('open');
+  list.classList.toggle('open', !isOpen);
+  if (chevron) chevron.classList.toggle('open', !isOpen);
+}
+</script>
+
+</body>
+</html>
