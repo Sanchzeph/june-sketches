@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June - Patient Health Checks with Trends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#008C72;--tl:#e8f5f1;--tm2:#a3d9cc;--td:#006b57;--navy:#0D1F2D;--amber:#BA7517;--abg:#fff8ee;--tp:#1a1a1a;--ts:#666;--tm:#999;--border:#e5e7eb;--bl:#f0f0f0;--bg:#f5f5f5;--w:#fff;--red:#e53e3e;--rl:#fff5f5;--green:#16a34a;--gl:#dcfce7;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#1a1a1a;color:var(--tp);display:flex;align-items:flex-start;justify-content:center;min-height:100vh;padding:20px;}
+button,select{font-family:inherit;cursor:pointer;}
+
+.shell{background:var(--bg);border-radius:16px;width:100%;max-width:1000px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.4);}
+
+/* PATIENT HEADER */
+.p-header{background:var(--navy);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ph-left{display:flex;align-items:center;gap:14px;}
+.ph-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;}
+.ph-name{font-size:18px;font-weight:700;}
+.ph-sub{font-size:12px;color:rgba(255,255,255,0.6);}
+.ph-actions{display:flex;gap:8px;}
+.ph-btn{padding:6px 14px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.ph-btn svg{width:14px;height:14px;}
+.ph-close{width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;}
+
+/* TABS */
+.tabs{background:var(--w);border-bottom:1px solid var(--border);display:flex;padding:0 24px;flex-shrink:0;}
+.tab{padding:12px 18px;font-size:13px;font-weight:500;color:var(--ts);border:none;background:none;border-bottom:2.5px solid transparent;display:flex;align-items:center;gap:6px;}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:600;}
+.tab svg{width:15px;height:15px;}
+
+/* BODY */
+.body{flex:1;overflow-y:auto;padding:20px 24px;}
+
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-head-left{display:flex;align-items:center;gap:10px;}
+.sec-icon{width:36px;height:36px;border-radius:10px;background:var(--tl);display:flex;align-items:center;justify-content:center;color:var(--teal);}
+.sec-icon svg{width:18px;height:18px;}
+.sec-title{font-size:17px;font-weight:700;}
+.sec-sub{font-size:12px;color:var(--tm);}
+.add-btn{padding:8px 18px;border-radius:9px;border:none;background:var(--teal);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.add-btn svg{width:14px;height:14px;}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.sum-card{background:var(--w);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;}
+.sc-label{font-size:12px;color:var(--tm);display:flex;align-items:center;gap:5px;margin-bottom:6px;}
+.sc-label svg{width:14px;height:14px;color:var(--teal);}
+.sc-value{font-size:22px;font-weight:700;color:var(--tp);font-family:'DM Mono',monospace;}
+.sc-verdict{font-size:11.5px;font-weight:600;margin-top:2px;}
+.sc-verdict.normal{color:var(--green);}
+.sc-verdict.high{color:var(--red);}
+.sc-verdict.elevated{color:var(--amber);}
+.sc-empty{font-size:16px;color:var(--tm);}
+.sc-date{font-size:10.5px;color:var(--tm);margin-top:4px;}
+
+/* TREND SECTION */
+.trends{background:var(--w);border:1.5px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;}
+.trend-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.trend-title{font-size:15px;font-weight:700;}
+.trend-period{display:flex;gap:4px;}
+.tp-btn{padding:4px 12px;border-radius:6px;border:1.5px solid var(--border);background:var(--w);font-size:11.5px;font-weight:600;color:var(--ts);}
+.tp-btn.active{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+/* GRAPH CONTAINER */
+.graph-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.graph-box{background:var(--bg);border-radius:10px;padding:14px;min-height:0;}
+.graph-box.full{grid-column:1/-1;}
+.gb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.gb-title{font-size:13px;font-weight:700;color:var(--tp);}
+.gb-legend{display:flex;gap:12px;font-size:11px;color:var(--tm);}
+.gb-legend span{display:flex;align-items:center;gap:4px;}
+.gb-legend .dot{width:8px;height:8px;border-radius:50%;}
+
+/* SVG GRAPH */
+.graph-svg{width:100%;display:block;}
+
+/* HISTORY */
+.history{background:var(--w);border:1.5px solid var(--border);border-radius:14px;padding:20px;}
+.hist-title{font-size:15px;font-weight:700;margin-bottom:4px;}
+.hist-sub{font-size:12px;color:var(--tm);margin-bottom:14px;}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bl);}
+.hist-item:last-child{border-bottom:none;}
+.hi-left{display:flex;align-items:center;gap:10px;}
+.hi-icon{width:32px;height:32px;border-radius:8px;background:var(--tl);display:flex;align-items:center;justify-content:center;color:var(--teal);}
+.hi-icon svg{width:16px;height:16px;}
+.hi-type{font-size:13px;font-weight:600;}
+.hi-date{font-size:11px;color:var(--tm);}
+.hi-value{font-size:15px;font-weight:700;font-family:'DM Mono',monospace;}
+.hi-by{font-size:11px;color:var(--tm);}
+.hi-verdict{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;}
+.hi-verdict.normal{background:var(--gl);color:var(--green);}
+.hi-verdict.high{background:var(--rl);color:var(--red);}
+.hi-verdict.elevated{background:var(--abg);color:var(--amber);}
+
+/* TOOLTIP */
+.tooltip{position:absolute;background:var(--navy);color:#fff;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:500;pointer-events:none;z-index:100;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.tooltip::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--navy);}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="p-header">
+    <div class="ph-left">
+      <div class="ph-avatar">BB</div>
+      <div><div class="ph-name">Bambi Bambi</div><div class="ph-sub">Patient details & records</div></div>
+    </div>
+    <div class="ph-actions">
+      <button class="ph-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg>Health</button>
+      <button class="ph-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>+ Prescription</button>
+      <button class="ph-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="2"/></svg>Messages</button>
+      <button class="ph-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="2"/><path d="M3 6h18" stroke="currentColor" stroke-width="2"/></svg>Cart</button>
+      <button class="ph-close">&times;</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab">Overview</button>
+    <button class="tab">Personal</button>
+    <button class="tab active"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg>Health Checks</button>
+    <button class="tab">Messages</button>
+    <button class="tab">Prescriptions</button>
+    <button class="tab">Medical History</button>
+  </div>
+
+  <div class="body">
+    <div class="sec-head">
+      <div class="sec-head-left">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div><div class="sec-title">Health Checks</div><div class="sec-sub">Vitals and measurements recorded by pharmacy</div></div>
+      </div>
+      <button class="add-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add Health Check</button>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="sc-label"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg>Blood Pressure</div>
+        <div class="sc-value">130/90 <span style="font-size:13px;font-weight:500;color:var(--tm);">mmHg</span></div>
+        <div class="sc-verdict high">High (Stage 1)</div>
+        <div class="sc-date">02 Jul 2026</div>
+      </div>
+      <div class="sum-card">
+        <div class="sc-label"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Blood Sugar</div>
+        <div class="sc-value">98 <span style="font-size:13px;font-weight:500;color:var(--tm);">mg/dL</span></div>
+        <div class="sc-verdict normal">Normal</div>
+        <div class="sc-date">02 Jul 2026</div>
+      </div>
+      <div class="sum-card">
+        <div class="sc-label"><svg viewBox="0 0 24 24" fill="none"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z" stroke="currentColor" stroke-width="2"/></svg>Temperature</div>
+        <div class="sc-empty">&mdash;</div>
+        <div class="sc-date">No readings</div>
+      </div>
+      <div class="sum-card">
+        <div class="sc-label"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>Weight</div>
+        <div class="sc-value">92 <span style="font-size:13px;font-weight:500;color:var(--tm);">kg</span></div>
+        <div class="sc-verdict elevated">Above target</div>
+        <div class="sc-date">28 Jun 2026</div>
+      </div>
+    </div>
+
+    <!-- TRENDS -->
+    <div class="trends">
+      <div class="trend-header">
+        <div class="trend-title">Trends</div>
+        <div class="trend-period">
+          <button class="tp-btn" onclick="setPeriod(this)">30 days</button>
+          <button class="tp-btn active" onclick="setPeriod(this)">3 months</button>
+          <button class="tp-btn" onclick="setPeriod(this)">6 months</button>
+          <button class="tp-btn" onclick="setPeriod(this)">1 year</button>
+        </div>
+      </div>
+
+      <div class="graph-row">
+        <!-- BLOOD PRESSURE -->
+        <div class="graph-box">
+          <div class="gb-header">
+            <div class="gb-title">Blood Pressure</div>
+            <div class="gb-legend"><span><div class="dot" style="background:#e53e3e;"></div>Systolic</span><span><div class="dot" style="background:#3b82f6;"></div>Diastolic</span></div>
+          </div>
+          <div style="position:relative;" id="bpWrap">
+            <svg class="graph-svg" viewBox="0 0 420 160" id="bpGraph"></svg>
+          </div>
+        </div>
+
+        <!-- BLOOD SUGAR -->
+        <div class="graph-box">
+          <div class="gb-header">
+            <div class="gb-title">Blood Sugar</div>
+            <div class="gb-legend"><span><div class="dot" style="background:#008C72;"></div>Fasting glucose</span></div>
+          </div>
+          <div style="position:relative;" id="bsWrap">
+            <svg class="graph-svg" viewBox="0 0 420 160" id="bsGraph"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="graph-row">
+        <!-- WEIGHT -->
+        <div class="graph-box full">
+          <div class="gb-header">
+            <div class="gb-title">Weight</div>
+            <div class="gb-legend"><span><div class="dot" style="background:#BA7517;"></div>Weight (kg)</span></div>
+          </div>
+          <div style="position:relative;" id="wtWrap">
+            <svg class="graph-svg" viewBox="0 0 880 140" id="wtGraph"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history">
+      <div class="hist-title">Complete History</div>
+      <div class="hist-sub">All health checks recorded by pharmacy staff</div>
+
+      <div class="hist-item">
+        <div class="hi-left">
+          <div class="hi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg></div>
+          <div><div class="hi-type">Blood Pressure</div><div class="hi-date">02 Jul 2026 - Recorded by Aisosa Osagie</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hi-value">130/90 <span style="font-size:11px;color:var(--tm);font-weight:400;">mmHg</span></div>
+          <div class="hi-verdict high">High</div>
+        </div>
+      </div>
+
+      <div class="hist-item">
+        <div class="hi-left">
+          <div class="hi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><div class="hi-type">Blood Sugar</div><div class="hi-date">02 Jul 2026 - Recorded by Aisosa Osagie</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hi-value">98 <span style="font-size:11px;color:var(--tm);font-weight:400;">mg/dL</span></div>
+          <div class="hi-verdict normal">Normal</div>
+        </div>
+      </div>
+
+      <div class="hist-item">
+        <div class="hi-left">
+          <div class="hi-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><div class="hi-type">Weight</div><div class="hi-date">28 Jun 2026 - Recorded by Aisosa Osagie</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hi-value">92 <span style="font-size:11px;color:var(--tm);font-weight:400;">kg</span></div>
+          <div class="hi-verdict elevated">Above target</div>
+        </div>
+      </div>
+
+      <div class="hist-item">
+        <div class="hi-left">
+          <div class="hi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="2"/></svg></div>
+          <div><div class="hi-type">Blood Pressure</div><div class="hi-date">18 Jun 2026 - Recorded by Aisosa Osagie</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hi-value">136/92 <span style="font-size:11px;color:var(--tm);font-weight:400;">mmHg</span></div>
+          <div class="hi-verdict high">High</div>
+        </div>
+      </div>
+
+      <div class="hist-item">
+        <div class="hi-left">
+          <div class="hi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><div class="hi-type">Blood Sugar</div><div class="hi-date">15 Jun 2026 - Recorded by Aisosa Osagie</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hi-value">112 <span style="font-size:11px;color:var(--tm);font-weight:400;">mg/dL</span></div>
+          <div class="hi-verdict elevated">Elevated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Sample data for a hypertensive/diabetic patient improving over 3 months
+const bpData=[
+  {date:'Apr 12',sys:152,dia:98},
+  {date:'Apr 28',sys:148,dia:95},
+  {date:'May 10',sys:145,dia:94},
+  {date:'May 22',sys:140,dia:92},
+  {date:'Jun 5',sys:138,dia:90},
+  {date:'Jun 18',sys:136,dia:92},
+  {date:'Jul 2',sys:130,dia:90},
+];
+const bsData=[
+  {date:'Apr 12',val:145},
+  {date:'Apr 28',val:138},
+  {date:'May 10',val:132},
+  {date:'May 22',val:120},
+  {date:'Jun 5',val:115},
+  {date:'Jun 15',val:112},
+  {date:'Jul 2',val:98},
+];
+const wtData=[
+  {date:'Apr 5',val:98},
+  {date:'Apr 20',val:97},
+  {date:'May 5',val:96},
+  {date:'May 18',val:95},
+  {date:'Jun 2',val:94},
+  {date:'Jun 15',val:93},
+  {date:'Jun 28',val:92},
+];
+
+function setPeriod(btn){document.querySelectorAll('.tp-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+function drawGraph(svgId,data,cfg){
+  const svg=document.getElementById(svgId);
+  const vb=svg.viewBox.baseVal;
+  const W=vb.width,H=vb.height;
+  const pad={t:20,r:16,b:28,l:42};
+  const gw=W-pad.l-pad.r,gh=H-pad.t-pad.b;
+
+  let html='';
+
+  // Normal range zone
+  if(cfg.normalMin!==undefined&&cfg.normalMax!==undefined){
+    const y1=pad.t+gh-(cfg.normalMax-cfg.min)/(cfg.max-cfg.min)*gh;
+    const y2=pad.t+gh-(cfg.normalMin-cfg.min)/(cfg.max-cfg.min)*gh;
+    html+=`<rect x="${pad.l}" y="${y1}" width="${gw}" height="${y2-y1}" fill="#16a34a" opacity="0.06" rx="3"/>`;
+    html+=`<line x1="${pad.l}" y1="${y1}" x2="${pad.l+gw}" y2="${y1}" stroke="#16a34a" stroke-width="0.5" stroke-dasharray="4,3" opacity="0.4"/>`;
+    html+=`<line x1="${pad.l}" y1="${y2}" x2="${pad.l+gw}" y2="${y2}" stroke="#16a34a" stroke-width="0.5" stroke-dasharray="4,3" opacity="0.4"/>`;
+    html+=`<text x="${pad.l+3}" y="${y1-3}" font-size="9" fill="#16a34a" opacity="0.6" font-family="DM Sans">${cfg.normalLabel||'Normal'}</text>`;
+  }
+
+  // Y-axis labels
+  const ySteps=4;
+  for(let i=0;i<=ySteps;i++){
+    const val=cfg.min+(cfg.max-cfg.min)*i/ySteps;
+    const y=pad.t+gh-i/ySteps*gh;
+    html+=`<text x="${pad.l-6}" y="${y+3}" font-size="9" fill="#999" text-anchor="end" font-family="DM Mono,monospace">${Math.round(val)}</text>`;
+    html+=`<line x1="${pad.l}" y1="${y}" x2="${pad.l+gw}" y2="${y}" stroke="#e5e7eb" stroke-width="0.5"/>`;
+  }
+
+  // X-axis labels
+  data.forEach((d,i)=>{
+    const x=pad.l+i/(data.length-1)*gw;
+    html+=`<text x="${x}" y="${H-4}" font-size="9" fill="#999" text-anchor="middle" font-family="DM Sans">${d.date}</text>`;
+  });
+
+  // Lines
+  cfg.lines.forEach(line=>{
+    const pts=data.map((d,i)=>{
+      const x=pad.l+i/(data.length-1)*gw;
+      const v=typeof line.key==='function'?line.key(d):d[line.key];
+      const y=pad.t+gh-(v-cfg.min)/(cfg.max-cfg.min)*gh;
+      return {x,y,v,date:d.date};
+    });
+
+    // Area fill
+    if(line.fill){
+      const area=pts.map((p,i)=>((i===0?'M':'L')+p.x+','+p.y)).join(' ')+` L${pts[pts.length-1].x},${pad.t+gh} L${pts[0].x},${pad.t+gh} Z`;
+      html+=`<path d="${area}" fill="${line.color}" opacity="0.08"/>`;
+    }
+
+    // Line
+    const path=pts.map((p,i)=>((i===0?'M':'L')+p.x+','+p.y)).join(' ');
+    html+=`<path d="${path}" fill="none" stroke="${line.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    // Points
+    pts.forEach(p=>{
+      html+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${line.color}" stroke="white" stroke-width="2" style="cursor:pointer;" onmouseenter="showTip(evt,'${p.date}: ${Math.round(p.v)} ${cfg.unit||''}')" onmouseleave="hideTip()"/>`;
+    });
+  });
+
+  svg.innerHTML=html;
+}
+
+// Tooltip
+const tipEl=document.createElement('div');
+tipEl.className='tooltip';
+document.body.appendChild(tipEl);
+
+function showTip(evt,text){
+  const r=evt.target.getBoundingClientRect();
+  tipEl.textContent=text;
+  tipEl.style.display='block';
+  tipEl.style.left=r.left+r.width/2+'px';
+  tipEl.style.top=r.top+'px';
+}
+function hideTip(){tipEl.style.display='none';}
+
+// Draw
+drawGraph('bpGraph',bpData,{
+  min:60,max:170,unit:'mmHg',
+  normalMin:60,normalMax:120,normalLabel:'Normal (<120/80)',
+  lines:[
+    {key:'sys',color:'#e53e3e',fill:false},
+    {key:'dia',color:'#3b82f6',fill:false}
+  ]
+});
+
+drawGraph('bsGraph',bsData,{
+  min:60,max:160,unit:'mg/dL',
+  normalMin:70,normalMax:100,normalLabel:'Normal (70-100)',
+  lines:[
+    {key:'val',color:'#008C72',fill:true}
+  ]
+});
+
+drawGraph('wtGraph',wtData,{
+  min:85,max:102,unit:'kg',
+  normalMin:85,normalMax:90,normalLabel:'Target range',
+  lines:[
+    {key:'val',color:'#BA7517',fill:true}
+  ]
+});
+</script>
+</body>
+</html>
