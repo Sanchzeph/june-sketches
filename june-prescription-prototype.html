@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June - Add Prescription (Redesigned)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#008C72;--tl:#e8f5f1;--tm2:#a3d9cc;--td:#006b57;--navy:#0D1F2D;--amber:#BA7517;--abg:#fff8ee;--tp:#1a1a1a;--ts:#666;--tm:#999;--border:#e5e7eb;--bl:#f0f0f0;--bg:#f5f5f5;--w:#fff;--red:#e53e3e;--rl:#fff5f5;--blue:#3b82f6;--bl2:#eff6ff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#1a1a1a;color:var(--tp);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+button,select,input,textarea{font-family:inherit;}
+button{cursor:pointer;}
+
+.shell{background:var(--w);border-radius:16px;width:100%;max-width:680px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.4);}
+.hdr{padding:20px 28px 16px;border-bottom:1px solid var(--border);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.hdr-title{font-size:20px;font-weight:700;}
+.hdr-close{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:var(--w);color:var(--ts);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.hdr-meta{display:flex;gap:12px;flex-wrap:wrap;}
+.hdr-pill{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;background:var(--bg);font-size:12px;color:var(--ts);}
+.hdr-pill b{color:var(--tp);font-weight:600;}
+.hdr-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+.body{flex:1;overflow-y:auto;padding:0;}
+.sec{padding:20px 28px;border-bottom:1px solid var(--border);}
+.sec:last-child{border-bottom:none;}
+.sec-title{font-size:14px;font-weight:700;color:var(--tp);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.sec-title .num{width:22px;height:22px;border-radius:6px;background:var(--teal);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.field{margin-bottom:14px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ts);margin-bottom:5px;}
+.field input,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;outline:none;background:var(--w);}
+.field input:focus,.field textarea:focus{border-color:var(--teal);}
+.field input::placeholder,.field textarea::placeholder{color:var(--tm);}
+.field textarea{resize:vertical;min-height:56px;}
+
+/* MED SEARCH */
+.msw{position:relative;margin-bottom:12px;}
+.msi{width:100%;padding:10px 12px 10px 34px;border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;outline:none;background:var(--w);}
+.msi:focus{border-color:var(--teal);}
+.msi::placeholder{color:var(--tm);}
+.ms-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tm);}
+.ms-ic svg{width:15px;height:15px;}
+.mdd{position:absolute;top:calc(100%+2px);left:0;right:0;background:var(--w);border:1.5px solid var(--border);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,0.08);z-index:50;max-height:200px;overflow-y:auto;display:none;}
+.mdd.open{display:block;}
+.mdd-i{padding:9px 12px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:space-between;}
+.mdd-i:hover{background:var(--tl);}
+.mdd-i+.mdd-i{border-top:1px solid var(--bl);}
+.mdd-n{font-weight:500;}
+.mdd-b{color:var(--tm);font-size:11.5px;margin-left:4px;}
+.mdd-e{padding:14px 12px;text-align:center;color:var(--tm);font-size:12.5px;}
+
+/* REG FORM */
+.rf{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;display:none;}
+.rf.open{display:block;}
+.rf-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.rf-drug{font-size:14px;font-weight:700;color:var(--teal);}
+.rf-sub{font-size:12px;color:var(--tm);margin-top:1px;}
+.rf-badge{font-size:10px;font-weight:600;color:var(--amber);background:var(--abg);padding:2px 8px;border-radius:4px;display:none;}
+.rf-row{display:flex;gap:10px;margin-bottom:12px;align-items:end;}
+.rf-f{flex:1;}
+.rf-f label{display:block;font-size:11px;font-weight:600;color:var(--ts);margin-bottom:4px;}
+.rf-f select,.rf-f input{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;background:var(--w);}
+.rf-f select:focus,.rf-f input:focus{border-color:var(--teal);}
+.rf-f input::placeholder{color:var(--tm);}
+.rf-f.sm{max-width:80px;}
+.rf-f.med{max-width:120px;}
+
+/* SECTION DIVIDERS IN FORM */
+.rf-divider{font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:0.05em;margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--border);}
+
+/* ONGOING */
+.ongoing-btn{padding:5px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--w);font-size:12px;font-weight:600;color:var(--ts);}
+.ongoing-btn.on{background:var(--tl);border-color:var(--teal);color:var(--td);}
+
+/* SUPPLY SECTION */
+.supply-box{background:var(--w);border:1.5px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px;}
+.supply-box .sb-label{font-size:11px;font-weight:600;color:var(--ts);margin-bottom:4px;}
+.supply-box .sb-help{font-size:11px;color:var(--tm);margin-top:4px;line-height:1.35;}
+.supply-row{display:flex;gap:8px;align-items:center;}
+.supply-row input{width:70px;padding:7px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;text-align:center;outline:none;background:var(--w);}
+.supply-row input:focus{border-color:var(--teal);}
+.supply-row select{padding:7px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;outline:none;background:var(--w);}
+
+/* REMINDER */
+.rem-section{margin-bottom:12px;}
+.rem-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px;}
+.rem-chk{width:16px;height:16px;border:1.5px solid var(--border);border-radius:4px;background:var(--w);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;flex-shrink:0;}
+.rem-chk.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.rem-label{font-size:12.5px;color:var(--ts);}
+.rem-times{display:none;padding:10px 12px;background:var(--w);border:1.5px solid var(--border);border-radius:9px;}
+.rem-times.open{display:block;}
+.rem-times-label{font-size:11px;font-weight:600;color:var(--ts);margin-bottom:6px;}
+.rem-times-grid{display:flex;flex-wrap:wrap;gap:8px;}
+.rem-time-slot{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ts);}
+.rem-time-slot .slot-label{font-size:11px;color:var(--tm);font-weight:500;min-width:56px;}
+.rem-time-slot input[type="time"]{padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:'DM Mono',monospace;outline:none;background:var(--w);}
+.rem-time-slot input[type="time"]:focus{border-color:var(--teal);}
+
+/* DOSAGE */
+.dosage-f{margin-bottom:12px;}
+.dosage-f label{display:block;font-size:11px;font-weight:600;color:var(--ts);margin-bottom:4px;}
+.dosage-f input{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;background:var(--w);}
+.dosage-f input:focus{border-color:var(--teal);}
+.dosage-f input::placeholder{color:var(--tm);}
+
+.rf-actions{display:flex;gap:8px;}
+.rf-cancel{padding:8px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--w);color:var(--ts);font-size:13px;font-weight:600;}
+.rf-add{padding:8px 20px;border-radius:8px;border:none;background:var(--teal);color:#fff;font-size:13px;font-weight:600;}
+
+/* ADDED MED CARDS */
+.am{margin-bottom:12px;}
+.am-count{font-size:11.5px;color:var(--tm);margin-bottom:8px;}
+.am-card{background:var(--w);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color 0.1s;}
+.am-card:hover{border-color:var(--teal);background:#fafafa;}
+.am-left{flex:1;min-width:0;}
+.am-name{font-size:13.5px;font-weight:600;color:var(--tp);}
+.am-reg{font-size:12px;color:var(--ts);margin-top:2px;}
+.am-dur{font-size:11.5px;color:var(--teal);font-weight:500;margin-top:2px;}
+.am-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.am-edit{font-size:11px;color:var(--teal);font-weight:600;background:none;border:none;padding:4px 8px;border-radius:6px;}
+.am-edit:hover{background:var(--tl);}
+.am-del{width:24px;height:24px;border-radius:6px;border:none;background:transparent;color:var(--border);font-size:14px;display:flex;align-items:center;justify-content:center;}
+.am-del:hover{background:var(--rl);color:var(--red);}
+
+/* FOOTER */
+.ftr{padding:16px 28px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--w);}
+.ftr-cancel{padding:10px 20px;border-radius:10px;border:1.5px solid var(--teal);background:var(--w);color:var(--teal);font-size:14px;font-weight:600;}
+.ftr-create{padding:10px 24px;border-radius:10px;border:none;background:var(--teal);color:#fff;font-size:14px;font-weight:700;}
+.ftr-create:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* SUCCESS */
+.suc-bg{position:fixed;inset:0;background:rgba(0,0,0,0.3);display:none;align-items:center;justify-content:center;z-index:500;}
+.suc-bg.open{display:flex;}
+.suc{background:var(--w);border-radius:16px;padding:28px;width:400px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,0.15);}
+.suc-icon{font-size:44px;margin-bottom:8px;}
+.suc h3{font-size:18px;font-weight:700;margin-bottom:4px;}
+.suc p{font-size:13px;color:var(--tm);margin-bottom:4px;}
+.suc-meds{text-align:left;background:var(--bg);border-radius:8px;padding:12px;margin:14px 0;font-size:12.5px;}
+.suc-med{padding:5px 0;border-bottom:1px solid var(--border);}
+.suc-med:last-child{border-bottom:none;}
+.suc-med .n{font-weight:600;color:var(--tp);}
+.suc-med .d{color:var(--ts);font-size:11.5px;margin-top:1px;}
+.suc-note{font-size:12px;color:var(--tm);margin-bottom:14px;line-height:1.4;}
+.suc-actions{display:flex;gap:8px;}
+.suc-done{flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--w);color:var(--ts);font-size:14px;font-weight:600;}
+.suc-cart{flex:1;padding:11px;border-radius:10px;border:none;background:var(--teal);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:9px;font-size:13px;font-weight:500;z-index:600;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.toast.show{display:block;animation:fu 0.3s ease;}
+@keyframes fu{from{opacity:0;transform:translateX(-50%) translateY(10px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="hdr-title">Add Prescription for Bambi Bambi</div>
+      <button class="hdr-close">&times;</button>
+    </div>
+    <div class="hdr-meta">
+      <div class="hdr-pill"><b>PRES-2026-781047</b></div>
+      <div class="hdr-pill"><span class="dot"></span> Prescriber: <b>Pharm. Emmanuel Okotie</b></div>
+      <div class="hdr-pill">Date: <b>11 Jul 2026</b></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="sec">
+      <div class="sec-title"><span class="num">1</span> Clinical information</div>
+      <div class="field"><label>Diagnosis</label><input type="text" placeholder="e.g. Upper respiratory tract infection"></div>
+      <div class="field"><label>Notes (optional)</label><textarea placeholder="Additional notes for this prescription"></textarea></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="num">2</span> Medications</div>
+      <div class="am" id="addedMeds"></div>
+
+      <div class="msw" id="searchWrap">
+        <div class="ms-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <input class="msi" id="medSearch" type="text" placeholder="Search drug to add..." autocomplete="off">
+        <div class="mdd" id="medDD"></div>
+      </div>
+
+      <div class="rf" id="regForm">
+        <div class="rf-top">
+          <div><div class="rf-drug" id="rfDrug"></div><div class="rf-sub" id="rfSub"></div></div>
+          <span class="rf-badge" id="rfBadge">EDITING</span>
+        </div>
+
+        <!-- DOSAGE -->
+        <div class="rf-row">
+          <div class="rf-f sm"><label>Dose per intake</label><input type="number" id="rfAmt" value="1" min="1"></div>
+          <div class="rf-f med"><label>Form</label><select id="rfUnit"><option>tablet(s)</option><option>capsule(s)</option><option>ml</option><option>drop(s)</option><option>puff(s)</option><option>sachet(s)</option><option>application(s)</option></select></div>
+          <div class="rf-f"><label>Frequency</label><select id="rfFreq" onchange="onFreqChange()"><option value="1">Once daily</option><option value="2" selected>Twice daily</option><option value="3">Three times daily</option><option value="4">Four times daily</option><option value="3">Every 8 hours</option><option value="2">Every 12 hours</option><option value="0.5">Every other day</option><option value="0">As needed</option><option value="0.01">Stat (once only)</option></select></div>
+        </div>
+
+        <!-- DURATION -->
+        <div class="rf-divider">Duration</div>
+        <div class="rf-row">
+          <div class="rf-f sm"><label>Treatment period</label><input type="number" id="rfPeriod" value="7" min="1"></div>
+          <div class="rf-f med"><label>&nbsp;</label><select id="rfPUnit"><option>days</option><option>weeks</option><option>months</option></select></div>
+          <div class="rf-f"><label>&nbsp;</label><button class="ongoing-btn" id="rfOngoing" onclick="toggleOngoing()">Ongoing / continuous</button></div>
+        </div>
+
+        <!-- SUPPLY DURATION -->
+        <div class="supply-box">
+          <div class="sb-label">Current supply will last</div>
+          <div class="supply-row">
+            <input type="number" id="rfSupply" value="7" min="1">
+            <select id="rfSupplyUnit"><option>days</option><option>weeks</option><option>months</option></select>
+          </div>
+          <div class="sb-help">How long will the medication you're dispensing last this patient? This is used for refill reminders on JuneCare.</div>
+        </div>
+
+        <!-- REMINDERS -->
+        <div class="rem-section">
+          <div class="rem-toggle" onclick="toggleReminder()">
+            <div class="rem-chk" id="remChk">&#10003;</div>
+            <span class="rem-label">Send medication reminders to patient app</span>
+          </div>
+          <div class="rem-times" id="remTimes">
+            <div class="rem-times-label">Reminder times</div>
+            <div class="rem-times-grid" id="remGrid"></div>
+          </div>
+        </div>
+
+        <!-- EXTRA INSTRUCTION -->
+        <div class="dosage-f">
+          <label>Additional instruction (optional)</label>
+          <input type="text" id="rfInstruction" placeholder="e.g. Take with plenty of water, avoid alcohol">
+        </div>
+
+        <div class="rf-actions">
+          <button class="rf-cancel" onclick="cancelReg()">Cancel</button>
+          <button class="rf-add" id="rfAddBtn" onclick="saveMedLine()">Add medication</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftr">
+    <button class="ftr-cancel">Cancel</button>
+    <button class="ftr-create" id="createBtn" onclick="createPrescription()" disabled>Add Prescription</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="suc-bg" id="sucModal">
+  <div class="suc">
+    <div class="suc-icon">&#10003;</div>
+    <h3>Prescription created</h3>
+    <p>PRES-2026-781047 for Bambi Bambi</p>
+    <div class="suc-meds" id="sucMeds"></div>
+    <div class="suc-note">Quantities to dispense will be set in the cart based on your pharmacy's packaging.</div>
+    <div class="suc-actions">
+      <button class="suc-done" onclick="document.getElementById('sucModal').classList.remove('open')">Done</button>
+      <button class="suc-cart" onclick="addAllToCart()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="2"/><path d="M3 6h18" stroke="currentColor" stroke-width="2"/></svg>Add all to cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DRUGS=[
+  {id:1,name:"Amoxicillin 500mg Caps",brand:"Emzor",type:"pills",du:"capsule(s)"},
+  {id:2,name:"Paracetamol 500mg Tab",brand:"Emzor",type:"pills",du:"tablet(s)"},
+  {id:3,name:"Augmentin 625mg Tab",brand:"GSK",type:"pills",du:"tablet(s)"},
+  {id:4,name:"Vitamin C 1000mg Tab",brand:"EM-VIT",type:"pills",du:"tablet(s)"},
+  {id:5,name:"Ibuprofen 400mg Tab",brand:"Ebu",type:"pills",du:"tablet(s)"},
+  {id:6,name:"Metformin 500mg Tab",brand:"Swipha",type:"pills",du:"tablet(s)"},
+  {id:7,name:"Ciprofloxacin 500mg Tab",brand:"Medreich",type:"pills",du:"tablet(s)"},
+  {id:8,name:"Omeprazole 20mg Caps",brand:"Emzor",type:"pills",du:"capsule(s)"},
+  {id:9,name:"Azithromycin 500mg Tab",brand:"Pfizer",type:"pills",du:"tablet(s)"},
+  {id:10,name:"Cough Syrup (Benylin)",brand:"J&J",type:"syrup",du:"ml"},
+  {id:11,name:"Prednisolone 5mg Tab",brand:"Juhel",type:"pills",du:"tablet(s)"},
+  {id:12,name:"Salbutamol Inhaler",brand:"GSK",type:"inhaler",du:"puff(s)"},
+  {id:13,name:"ORS Sachets",brand:"Emzor",type:"other",du:"sachet(s)"},
+  {id:14,name:"Artemether/Lumefantrine",brand:"Lonart",type:"pills",du:"tablet(s)"},
+  {id:15,name:"Amlodipine 5mg Tab",brand:"Pfizer",type:"pills",du:"tablet(s)"},
+];
+
+const FREQ_MAP={'1':'Once daily','2':'Twice daily','3':'Three times daily','4':'Four times daily','0.5':'Every other day','0':'As needed','0.01':'Stat (once only)'};
+const DEFAULT_TIMES={1:['08:00'],2:['08:00','20:00'],3:['08:00','14:00','20:00'],4:['06:00','12:00','18:00','22:00']};
+const TIME_LABELS={1:['Daily'],2:['Morning','Evening'],3:['Morning','Afternoon','Evening'],4:['Morning','Midday','Evening','Night']};
+
+let medLines=[];
+let currentDrug=null;
+let editingIdx=-1;
+let ongoingMode=false;
+let reminderOn=false;
+
+// SEARCH
+const medSearch=document.getElementById('medSearch');
+const medDD=document.getElementById('medDD');
+medSearch.addEventListener('input',()=>{
+  const q=medSearch.value.trim().toLowerCase();
+  if(q.length<1){medDD.classList.remove('open');return;}
+  const r=DRUGS.filter(d=>d.name.toLowerCase().includes(q)||d.brand.toLowerCase().includes(q));
+  if(!r.length){medDD.innerHTML=`<div class="mdd-e">No drug found for "${medSearch.value}"</div>`;}
+  else{medDD.innerHTML=r.map(d=>`<div class="mdd-i" onmousedown="pickMed(${d.id})"><div><span class="mdd-n">${d.name}</span><span class="mdd-b">(${d.brand})</span></div></div>`).join('');}
+  medDD.classList.add('open');
+});
+medSearch.addEventListener('blur',()=>setTimeout(()=>medDD.classList.remove('open'),150));
+
+function pickMed(id){
+  currentDrug=DRUGS.find(d=>d.id===id);
+  medDD.classList.remove('open');medSearch.value='';editingIdx=-1;
+  fillForm({drug:currentDrug,amt:1,unit:currentDrug.du,freq:'2',period:7,pUnit:'days',ongoing:false,supplyAmt:7,supplyUnit:'days',reminder:false,times:['08:00','20:00'],instruction:''});
+  document.getElementById('rfBadge').style.display='none';
+  document.getElementById('rfAddBtn').textContent='Add medication';
+  document.getElementById('regForm').classList.add('open');
+  document.getElementById('searchWrap').style.display='none';
+}
+
+function editMedLine(idx){
+  const m=medLines[idx];currentDrug=m.drug;editingIdx=idx;
+  fillForm(m);
+  document.getElementById('rfBadge').style.display='inline';
+  document.getElementById('rfAddBtn').textContent='Update medication';
+  document.getElementById('regForm').classList.add('open');
+  document.getElementById('searchWrap').style.display='none';
+}
+
+function fillForm(m){
+  document.getElementById('rfDrug').textContent=m.drug.name;
+  document.getElementById('rfSub').textContent=m.drug.brand+' - '+m.drug.type;
+  document.getElementById('rfAmt').value=m.amt;
+  setSel('rfUnit',m.unit);
+  document.getElementById('rfFreq').value=m.freq;
+  document.getElementById('rfPeriod').value=m.period;
+  setSel('rfPUnit',m.pUnit);
+  ongoingMode=m.ongoing;
+  document.getElementById('rfOngoing').classList.toggle('on',ongoingMode);
+  document.getElementById('rfSupply').value=m.supplyAmt;
+  setSel('rfSupplyUnit',m.supplyUnit);
+  reminderOn=m.reminder;
+  document.getElementById('remChk').classList.toggle('on',reminderOn);
+  document.getElementById('rfInstruction').value=m.instruction||'';
+  buildTimeSlots(m.times);
+  document.getElementById('remTimes').classList.toggle('open',reminderOn);
+}
+
+function setSel(id,val){const s=document.getElementById(id);for(let i=0;i<s.options.length;i++){if(s.options[i].value===val||s.options[i].text===val)s.selectedIndex=i;}}
+
+function cancelReg(){
+  document.getElementById('regForm').classList.remove('open');
+  document.getElementById('searchWrap').style.display='';
+  currentDrug=null;editingIdx=-1;
+}
+
+function toggleOngoing(){
+  ongoingMode=!ongoingMode;
+  document.getElementById('rfOngoing').classList.toggle('on',ongoingMode);
+}
+
+function toggleReminder(){
+  reminderOn=!reminderOn;
+  document.getElementById('remChk').classList.toggle('on',reminderOn);
+  if(reminderOn){
+    const freq=parseInt(document.getElementById('rfFreq').value)||1;
+    buildTimeSlots(DEFAULT_TIMES[Math.min(freq,4)]||DEFAULT_TIMES[1]);
+  }
+  document.getElementById('remTimes').classList.toggle('open',reminderOn);
+}
+
+function onFreqChange(){
+  if(!reminderOn)return;
+  const freq=parseInt(document.getElementById('rfFreq').value)||1;
+  if(freq<1){document.getElementById('remTimes').classList.remove('open');return;}
+  buildTimeSlots(DEFAULT_TIMES[Math.min(freq,4)]||DEFAULT_TIMES[1]);
+  document.getElementById('remTimes').classList.add('open');
+}
+
+function buildTimeSlots(times){
+  const grid=document.getElementById('remGrid');
+  const freq=parseInt(document.getElementById('rfFreq').value)||1;
+  const labels=TIME_LABELS[Math.min(freq,4)]||TIME_LABELS[1];
+  const slots=times||DEFAULT_TIMES[Math.min(freq,4)]||['08:00'];
+  grid.innerHTML=slots.map((t,i)=>`<div class="rem-time-slot"><span class="slot-label">${labels[i]||'Dose '+(i+1)}</span><input type="time" value="${t}" id="remTime${i}"></div>`).join('');
+}
+
+function getTimesFromForm(){
+  const inputs=document.querySelectorAll('[id^="remTime"]');
+  return Array.from(inputs).map(i=>i.value);
+}
+
+function saveMedLine(){
+  if(!currentDrug)return;
+  const freqSel=document.getElementById('rfFreq');
+  const line={
+    drug:currentDrug,
+    amt:parseInt(document.getElementById('rfAmt').value)||1,
+    unit:document.getElementById('rfUnit').value,
+    freq:freqSel.value,
+    freqLabel:freqSel.options[freqSel.selectedIndex].text,
+    period:parseInt(document.getElementById('rfPeriod').value)||7,
+    pUnit:document.getElementById('rfPUnit').value,
+    ongoing:ongoingMode,
+    supplyAmt:parseInt(document.getElementById('rfSupply').value)||7,
+    supplyUnit:document.getElementById('rfSupplyUnit').value,
+    reminder:reminderOn,
+    times:reminderOn?getTimesFromForm():[],
+    instruction:document.getElementById('rfInstruction').value.trim()
+  };
+  if(editingIdx>=0){medLines[editingIdx]=line;showToast(currentDrug.name+' updated');}
+  else{medLines.push(line);showToast(currentDrug.name+' added');}
+  document.getElementById('regForm').classList.remove('open');
+  document.getElementById('searchWrap').style.display='';
+  currentDrug=null;editingIdx=-1;
+  renderCards();
+}
+
+function removeMedLine(idx,e){e.stopPropagation();medLines.splice(idx,1);renderCards();}
+
+function renderCards(){
+  const el=document.getElementById('addedMeds');
+  document.getElementById('createBtn').disabled=medLines.length===0;
+  if(!medLines.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="am-count">${medLines.length} medication${medLines.length>1?'s':''} added</div>`+medLines.map((m,i)=>{
+    const reg=m.amt+' '+m.unit+', '+m.freqLabel;
+    const dur=m.ongoing?'Ongoing':m.period+' '+m.pUnit;
+    const supply='Supply: '+m.supplyAmt+' '+m.supplyUnit;
+    const extra=[m.instruction,m.reminder?'Reminders on':''].filter(Boolean).join(' - ');
+    return `<div class="am-card" onclick="editMedLine(${i})"><div class="am-left"><div class="am-name">${m.drug.name}</div><div class="am-reg">${reg}${m.instruction?' - '+m.instruction:''}</div><div class="am-dur">${dur} - ${supply}${m.reminder?' - Reminders on':''}</div></div><div class="am-right"><button class="am-edit">Edit</button><button class="am-del" onclick="removeMedLine(${i},event)">&times;</button></div></div>`;
+  }).join('');
+}
+
+function createPrescription(){
+  if(!medLines.length){showToast("Add at least one medication");return;}
+  document.getElementById('sucMeds').innerHTML=medLines.map(m=>{
+    const reg=m.amt+' '+m.unit+', '+m.freqLabel;
+    const dur=m.ongoing?'Ongoing':m.period+' '+m.pUnit;
+    const supply='Supply lasts '+m.supplyAmt+' '+m.supplyUnit;
+    return `<div class="suc-med"><div class="n">${m.drug.name}</div><div class="d">${reg} - ${dur} - ${supply}${m.reminder?' - Reminders: '+m.times.join(', '):''}</div></div>`;
+  }).join('');
+  document.getElementById('sucModal').classList.add('open');
+}
+
+function addAllToCart(){
+  document.getElementById('sucModal').classList.remove('open');
+  showToast('Opening cart with '+medLines.length+' item'+(medLines.length>1?'s':''));
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
