@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June PMS - Drug Priority</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#008C72; --teal-dark:#00745E; --teal-soft:#E6F4F1; --teal-mid:#0AA89E;
+  --navy:#0D1F2D; --navy-2:#10243A;
+  --amber:#B45309; --amber-soft:#FEF3E2;
+  --red:#C0392B; --red-soft:#FDEDEB;
+  --ink:#1A2733; --ink-2:#4A5A68; --ink-3:#7A8794;
+  --line:#E3E8EC; --bg:#F6F8F9; --card:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.mono{font-family:'DM Mono',monospace}
+
+.topbar{background:var(--navy);color:#fff;padding:0 32px;height:56px;display:flex;align-items:center;gap:24px;overflow-x:auto}
+.topbar .logo{font-weight:700;font-size:16px;white-space:nowrap}
+.topbar .logo span{color:var(--teal-mid)}
+.topbar nav{display:flex;gap:4px;height:100%}
+.topbar nav a{color:#B8C4CE;text-decoration:none;font-size:13px;font-weight:500;display:flex;align-items:center;padding:0 14px;border-bottom:2px solid transparent;white-space:nowrap}
+.topbar nav a.active{color:#fff;border-bottom-color:var(--teal-mid)}
+.topbar .store{margin-left:auto;font-size:12px;color:#B8C4CE;white-space:nowrap}
+.topbar .store b{color:#fff}
+
+.page{padding:20px 32px 110px;max-width:1160px;margin:0 auto}
+
+.subnav{display:flex;gap:2px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.subnav a{font-size:13.5px;font-weight:600;color:var(--ink-3);text-decoration:none;padding:10px 16px;border-bottom:2px solid transparent;cursor:pointer}
+.subnav a.on{color:var(--teal-dark);border-bottom-color:var(--teal)}
+.subnav a .cnt{font-family:'DM Mono',monospace;font-size:11.5px;background:#EEF1F4;border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--ink-2)}
+.subnav a .cnt.hot{background:var(--red-soft);color:var(--red)}
+
+.page-head{margin-bottom:16px}
+.page-head h1{font-size:20px;font-weight:700}
+.page-head p{color:var(--ink-2);font-size:13px;margin-top:3px;max-width:600px}
+
+/* ===== Overview ===== */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.ov-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;transition:box-shadow .15s}
+.ov-card:hover{box-shadow:0 4px 14px rgba(13,31,45,.08)}
+.ov-card .n{font-family:'DM Mono',monospace;font-size:26px;font-weight:500}
+.ov-card .t{font-size:12.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.ov-card .d{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.45}
+.ov-card.good{cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.now{background:var(--red)}.dot.week{background:var(--amber)}.dot.ok{background:var(--teal-mid)}.dot.good{background:#C6D2DB}
+.ov-note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.ov-note b{color:var(--ink)}
+.ov-list{margin-top:18px}
+.ov-list h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.mini-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin-bottom:8px}
+.mini-row .nm{font-weight:600;font-size:13px}
+.mini-row .why{font-size:12px;color:var(--ink-2);flex:1}
+.mini-row .go{border:none;background:var(--teal-soft);color:var(--teal-dark);border-radius:6px;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer}
+
+/* ===== chips + strip + reorder (from v5) ===== */
+.chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;gap:7px}
+.chips button.on{background:var(--navy-2);color:#fff;border-color:var(--navy-2)}
+.chips .n{font-family:'DM Mono',monospace;font-size:12px}
+.strip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.strip .grp{display:flex;align-items:center;gap:8px}
+.strip label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.ceiling-input{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.ceiling-input span{padding:0 6px 0 10px;color:var(--ink-2);font-weight:600;font-size:13px}
+.ceiling-input input{border:none;outline:none;background:transparent;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;padding:8px 10px 8px 0;width:104px;color:var(--ink)}
+.mini-ctl{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mini-ctl button{width:28px;height:32px;border:none;background:transparent;color:var(--ink-2);font-size:15px;cursor:pointer}
+.mini-ctl .cv{font-family:'DM Mono',monospace;font-size:13px;padding:0 8px;min-width:66px;text-align:center}
+.base-ctl{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px;gap:3px}
+.base-ctl button{border:none;background:transparent;color:var(--ink-2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer}
+.base-ctl button.on{background:var(--navy-2);color:#fff}
+.strip .spacer{flex:1}
+.linkbtn{border:none;background:none;font-size:12.5px;font-weight:600;color:var(--teal-dark);cursor:pointer;text-decoration:underline}
+.totalline{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.totalline .amt{font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
+.totalline .amt.over{color:var(--red)}
+.totalline .lbl{font-size:12px;color:var(--ink-3)}
+.totalline .rail{flex:1;min-width:140px;height:6px;background:#EEF1F4;border-radius:3px;overflow:hidden}
+.totalline .fill{height:100%;border-radius:3px;transition:width .3s,background .3s;background:var(--teal-mid)}
+.totalline .state{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--teal-soft);color:var(--teal-dark)}
+.totalline.near .state{background:var(--amber-soft);color:var(--amber)}
+.totalline.near .fill{background:var(--amber)}
+.totalline.over .state{background:var(--red-soft);color:var(--red)}
+.totalline.over .fill{background:var(--red)}
+.addwrap{position:relative;margin-bottom:18px}
+.addwrap input{width:100%;border:1px dashed var(--line);border-radius:10px;background:var(--card);padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);outline:none}
+.addwrap input:focus{border-color:var(--teal);border-style:solid}
+.addlist{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(13,31,45,.12);z-index:20;max-height:260px;overflow-y:auto;display:none}
+.addlist.open{display:block}
+.addlist .opt{padding:10px 16px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.addlist .opt:hover{background:var(--teal-soft)}
+.addlist .opt .nm{font-weight:600;font-size:13px}
+.addlist .opt .gn{font-size:11.5px;color:var(--ink-3)}
+.addlist .opt .why{font-size:11.5px;color:var(--ink-2);text-align:right}
+.addlist .none{padding:12px 16px;font-size:12.5px;color:var(--ink-3)}
+.supplier{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.supplier-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.supplier-head .name{font-weight:700;font-size:13.5px}
+.supplier-head .count{font-size:12px;color:var(--ink-3)}
+.supplier-head .total{margin-left:auto;font-family:'DM Mono',monospace;font-weight:500;font-size:13.5px}
+.supplier-head .po{background:var(--teal-soft);color:var(--teal-dark);border:none;border-radius:6px;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer}
+.row{display:grid;grid-template-columns:20px 1fr 168px 96px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row.off{opacity:.45}
+.row.off .b{text-decoration:line-through}
+.urg{width:8px;height:8px;border-radius:50%;justify-self:center;margin-top:5px;align-self:start}
+.urg.now{background:var(--red)}.urg.week{background:var(--amber)}.urg.ok{background:var(--teal-mid)}.urg.manual{background:var(--ink-3)}
+.b{font-weight:600;font-size:13.5px}
+.g{font-size:11.5px;color:var(--ink-3);margin-left:6px}
+.meta{font-size:12px;color:var(--ink-2);line-height:1.5;margin-top:3px}
+.meta b{color:var(--ink);font-weight:600}
+.meta .manualtag{color:var(--ink-3);font-style:italic}
+.srcline{margin-top:4px;font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.srcline select{font-family:'DM Sans',sans-serif;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:2px 5px;color:var(--ink-2);background:#fff}
+.srcline .srcprice{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-2)}
+.stale{color:var(--amber);font-weight:600}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{width:26px;height:26px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:15px;color:var(--ink-2);line-height:1}
+.qty .q{font-family:'DM Mono',monospace;font-size:12.5px;min-width:88px;text-align:center;line-height:1.3}
+.qty .q small{display:block;color:var(--ink-3);font-size:10.5px}
+.rowend{text-align:right}
+.cost{font-family:'DM Mono',monospace;font-size:13px}
+.skip{border:none;background:none;font-size:11px;color:var(--ink-3);cursor:pointer;text-decoration:underline;margin-top:3px}
+.more{margin:24px 0 0}
+.more summary{font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;padding:8px 0}
+.ex-row{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:8px;align-items:center}
+.ex-row .reason{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.tag.expiry{background:var(--red-soft);color:var(--red)}
+.tag.new{background:#EEF1F4;color:var(--ink-2)}
+
+/* ===== Expiry watch ===== */
+.exp-section h3{font-size:13px;font-weight:700;margin:18px 0 8px}
+.exp-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.exp-row .why{font-size:12px;color:var(--ink-2);margin-top:2px}
+.exp-row .why b{color:var(--red)}
+.exp-row .why b.soon{color:var(--amber)}
+.exp-row .qtyc{font-family:'DM Mono',monospace;font-size:12.5px;color:var(--ink-2);text-align:right}
+.btn-sm{border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 13px;cursor:pointer}
+.btn-remove{background:var(--red-soft);color:var(--red)}
+.btn-flag{background:var(--amber-soft);color:var(--amber)}
+.exp-done{font-size:12px;color:var(--teal-dark);font-weight:600}
+
+/* summary + modal */
+.summary{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:28px -32px 0;padding:12px 32px;display:flex;align-items:center;gap:18px;box-shadow:0 -4px 16px rgba(13,31,45,.06);flex-wrap:wrap}
+.summary .s .v{font-family:'DM Mono',monospace;font-weight:500;font-size:14.5px}
+.summary .s .l{font-size:11px;color:var(--ink-3)}
+.summary .s .v.overv{color:var(--red)}
+.btn{border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;padding:10px 18px}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line)}
+.summary .btn-primary{margin-left:auto}
+.overlay{position:fixed;inset:0;background:rgba(13,31,45,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:530px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:16px 20px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.modal-head h2{font-size:15px;font-weight:700;flex:1}
+.modal-head .x{border:none;background:none;font-size:20px;color:var(--ink-3);cursor:pointer}
+.modal-tabs{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+.modal-tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;font-size:12px;font-weight:600;color:var(--ink-2);padding:5px 13px;cursor:pointer}
+.modal-tabs button.on{background:var(--navy-2);color:#fff;border-color:var(--navy-2)}
+.modal-body{padding:14px 20px;overflow-y:auto}
+.po-paper{background:#FBFCFD;border:1px solid var(--line);border-radius:10px;padding:16px;font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.btn-wa{background:#25D366;color:#fff;flex:1}
+.btn-copy{background:var(--navy-2);color:#fff;flex:1}
+.modal-foot .note{width:100%;font-size:11.5px;color:var(--ink-3)}
+
+.hidden{display:none}
+
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+  .page{padding:14px 16px 130px}
+  .topbar{padding:0 16px}
+  .row{grid-template-columns:14px 1fr;gap:8px}
+  .row .qty{grid-column:2}
+  .row .rowend{grid-column:2;text-align:left;display:flex;align-items:center;gap:14px}
+  .summary{margin:22px -16px 0;padding:11px 16px;gap:12px}
+  .exp-row{grid-template-columns:1fr;gap:8px}
+  .exp-row .qtyc{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">June<span>PMS</span></div>
+  <nav>
+    <a>Dashboard</a><a>POS</a><a>Inventory</a><a class="active">Drug Priority</a><a>Patients</a><a>Suppliers</a><a>Reports</a>
+  </nav>
+  <div class="store">Store: <b>Echie Pharmacy - Main</b></div>
+</div>
+
+<div class="page">
+  <div class="subnav" id="subnav">
+    <a data-tab="overview" class="on" onclick="setTab('overview')">Overview</a>
+    <a data-tab="reorder" onclick="setTab('reorder')">Reorder <span class="cnt" id="reorderCnt">16</span></a>
+    <a data-tab="expiry" onclick="setTab('expiry')">Expiry watch <span class="cnt hot" id="expiryCnt">6</span></a>
+  </div>
+
+  <!-- ============ OVERVIEW ============ -->
+  <div id="tab-overview">
+    <div class="page-head">
+      <h1>Drug Priority</h1>
+      <p>Which drugs need attention - counted from how each one actually sells, not fixed stock levels.</p>
+    </div>
+    <div class="cards" id="ovCards"></div>
+    <div class="ov-note" id="ovNote"></div>
+    <div class="ov-list">
+      <h3>Most urgent right now</h3>
+      <div id="ovTop"></div>
+    </div>
+  </div>
+
+  <!-- ============ REORDER ============ -->
+  <div id="tab-reorder" class="hidden">
+    <div class="page-head">
+      <h1>Reorder</h1>
+      <p>Built from your sales. Send it ahead on WhatsApp or print it for the trip.</p>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="strip">
+      <div class="grp">
+        <label>Ceiling</label>
+        <div class="ceiling-input"><span>&#8358;</span><input id="ceiling" type="text" value="500,000" inputmode="numeric"></div>
+      </div>
+      <div class="grp">
+        <label>Cover</label>
+        <div class="mini-ctl">
+          <button onclick="chgCover(-7)">&minus;</button>
+          <div class="cv" id="coverV">28 days</div>
+          <button onclick="chgCover(7)">+</button>
+        </div>
+      </div>
+      <div class="grp">
+        <label>Buy in</label>
+        <div class="base-ctl">
+          <button id="baseUnits" class="on" onclick="setBase('units')">Units</button>
+          <button id="basePacks" onclick="setBase('packs')">Packs</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <button class="linkbtn" onclick="fitToCeiling()">Fit to ceiling</button>
+      <button class="linkbtn" onclick="resetAll()">Start over</button>
+    </div>
+    <div class="totalline" id="band">
+      <div class="amt" id="bandAmt">&#8358;0</div>
+      <div class="lbl">estimated from your past prices</div>
+      <div class="rail"><div class="fill" id="bandFill"></div></div>
+      <div class="state" id="bandState">Within ceiling</div>
+    </div>
+    <div class="addwrap">
+      <input id="addInput" placeholder="Add another item to the list - start typing a drug name" autocomplete="off">
+      <div class="addlist" id="addList"></div>
+    </div>
+    <div id="suppliers"></div>
+    <details class="more">
+      <summary>Not suggested (2) - and why</summary>
+      <div id="excluded"></div>
+    </details>
+    <div class="summary">
+      <div class="s"><div class="v" id="sumItems">0 items</div><div class="l">on the list</div></div>
+      <div class="s"><div class="v mono" id="sumCost">&#8358;0</div><div class="l">estimated total</div></div>
+      <div class="s"><div class="v mono" id="sumVs">&#8358;0</div><div class="l" id="sumVsL">under ceiling</div></div>
+      <button class="btn btn-ghost">Print</button>
+      <button class="btn btn-primary" onclick="openPO(null)">Send on WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- ============ EXPIRY WATCH ============ -->
+  <div id="tab-expiry" class="hidden">
+    <div class="page-head">
+      <h1>Expiry watch</h1>
+      <p>Expired batches to remove, and stock that will not sell through before its expiry date. Housekeeping lives here - it never crowds your reorder list.</p>
+    </div>
+    <div class="exp-section">
+      <h3 id="expiredH">Expired - remove from stock</h3>
+      <div id="expiredRows"></div>
+      <h3 id="riskH">Will not sell through before expiry</h3>
+      <div id="riskRows"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closePO()">
+  <div class="modal">
+    <div class="modal-head"><h2 id="poTitle">Buy list</h2><button class="x" onclick="closePO()">&times;</button></div>
+    <div class="modal-tabs" id="poTabs"></div>
+    <div class="modal-body"><div class="po-paper" id="poPaper"></div></div>
+    <div class="modal-foot">
+      <button class="btn btn-wa" onclick="sendWA()">Send on WhatsApp</button>
+      <button class="btn btn-copy" onclick="copyPO()" id="copyBtn">Copy as text</button>
+      <div class="note">Plain text the wholesaler can read on any phone. Prices are what you last paid - ask them to confirm current prices.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = n => '\u20A6' + Math.round(n).toLocaleString('en-NG');
+let COVER=28, BASE='units', FILTER='all', TAB='overview';
+
+const ITEMS = [
+ {b:'Coartem 80/480', g:'Artemether/Lumefantrine', urg:'now', sold:186, cover:3, pack:'box', upp:30, packs:2, score:98,
+  srcs:['Bond Chemical','Nemel Pharmacy'], lo:19800, hi:22400,
+  prices:{'Bond Chemical':{last:21500,lastM:'Jul',stale:false},'Nemel Pharmacy':{last:22400,lastM:'May',stale:true}}},
+ {b:'Amoxil 500mg', g:'Amoxicillin', urg:'now', sold:142, cover:4, pack:'box', upp:100, packs:1, score:91,
+  srcs:['Bond Chemical'], lo:13200, hi:15100,
+  prices:{'Bond Chemical':{last:14800,lastM:'Aug',stale:false}}},
+ {b:'Lonart DS', g:'Artemether/Lumefantrine', urg:'now', sold:158, cover:5, pack:'box', upp:30, packs:2, score:88,
+  srcs:['Geneith Pharma','Bond Chemical'], lo:17600, hi:20400,
+  prices:{'Geneith Pharma':{last:19800,lastM:'Jul',stale:false},'Bond Chemical':{last:20400,lastM:'Apr',stale:true}}},
+ {b:'Augmentin 625mg', g:'Amoxicillin/Clavulanate', urg:'now', sold:52, cover:4, pack:'box', upp:14, packs:3, score:85,
+  srcs:['Nemel Pharmacy'], lo:15200, hi:17800,
+  prices:{'Nemel Pharmacy':{last:16900,lastM:'Jun',stale:true}}},
+ {b:'Amlodipine 10mg (Denk)', g:'Amlodipine', urg:'now', sold:88, cover:5, pack:'box', upp:30, packs:2, score:82,
+  srcs:['Geneith Pharma','Nemel Pharmacy'], lo:7900, hi:8800,
+  prices:{'Geneith Pharma':{last:8400,lastM:'Aug',stale:false},'Nemel Pharmacy':{last:8800,lastM:'Jun',stale:true}}},
+ {b:'Emzor Paracetamol', g:'Paracetamol', urg:'week', sold:310, cover:9, pack:'carton', upp:600, packs:1, score:74,
+  srcs:['Bond Chemical','Geneith Pharma'], lo:16400, hi:18900,
+  prices:{'Bond Chemical':{last:18200,lastM:'Jul',stale:false},'Geneith Pharma':{last:17900,lastM:'Jul',stale:false}}},
+ {b:'Flagyl 400mg', g:'Metronidazole', urg:'week', sold:96, cover:8, pack:'box', upp:100, packs:1, score:66,
+  srcs:['Bond Chemical'], lo:8800, hi:10200,
+  prices:{'Bond Chemical':{last:9600,lastM:'May',stale:true}}},
+ {b:'Losartas 50mg', g:'Losartan', urg:'week', sold:74, cover:10, pack:'box', upp:30, packs:2, score:63,
+  srcs:['Geneith Pharma'], lo:10400, hi:11900,
+  prices:{'Geneith Pharma':{last:11200,lastM:'Jul',stale:false}}},
+ {b:'Glucophage 500mg', g:'Metformin', urg:'week', sold:112, cover:11, pack:'box', upp:100, packs:1, score:58,
+  srcs:['Geneith Pharma','Nemel Pharmacy'], lo:14100, hi:16300,
+  prices:{'Geneith Pharma':{last:15600,lastM:'Aug',stale:false},'Nemel Pharmacy':{last:16300,lastM:'May',stale:true}}},
+ {b:'Zinnat 500mg', g:'Cefuroxime', urg:'week', sold:38, cover:9, pack:'box', upp:10, packs:2, score:55,
+  srcs:['Nemel Pharmacy'], lo:12100, hi:14200,
+  prices:{'Nemel Pharmacy':{last:13400,lastM:'Jun',stale:true}}},
+ {b:'Ventolin Inhaler', g:'Salbutamol', urg:'week', sold:26, cover:12, pack:'unit', upp:1, packs:6, score:49,
+  srcs:['Nemel Pharmacy','Bond Chemical'], lo:4400, hi:5300,
+  prices:{'Nemel Pharmacy':{last:4900,lastM:'Jul',stale:false},'Bond Chemical':{last:5300,lastM:'Apr',stale:true}}},
+ {b:'Vitamin C 100mg (Emvit)', g:'Ascorbic acid', urg:'ok', sold:120, cover:14, pack:'carton', upp:1000, packs:1, score:41,
+  srcs:['Bond Chemical'], lo:11000, hi:13000,
+  prices:{'Bond Chemical':{last:12400,lastM:'Aug',stale:false}}},
+ {b:'Ibucap', g:'Ibuprofen/Paracetamol/Caffeine', urg:'ok', sold:64, cover:15, pack:'box', upp:100, packs:1, score:36,
+  srcs:['Geneith Pharma'], lo:6600, hi:7600,
+  prices:{'Geneith Pharma':{last:7200,lastM:'Jul',stale:false}}},
+ {b:'Duphaston 10mg', g:'Dydrogesterone', urg:'ok', sold:18, cover:16, pack:'box', upp:20, packs:2, score:31,
+  srcs:['Nemel Pharmacy'], lo:13800, hi:15400,
+  prices:{'Nemel Pharmacy':{last:14700,lastM:'Jun',stale:true}}},
+ {b:'Loratadine 10mg (Lorfast)', g:'Loratadine', urg:'ok', sold:44, cover:18, pack:'box', upp:100, packs:1, score:27,
+  srcs:['Bond Chemical','Geneith Pharma'], lo:6200, hi:7100,
+  prices:{'Bond Chemical':{last:6800,lastM:'Aug',stale:false},'Geneith Pharma':{last:7100,lastM:'Jun',stale:true}}},
+ {b:'Neurogain PB', g:'Vitamin B complex', urg:'ok', sold:56, cover:17, pack:'box', upp:30, packs:2, score:24,
+  srcs:['Geneith Pharma'], lo:9100, hi:10400,
+  prices:{'Geneith Pharma':{last:9800,lastM:'Jul',stale:false}}},
+];
+const GATED = [
+ {b:'Cikatrin Powder', g:'Neomycin/Bacitracin', tag:'expiry', note:'Current batch will not sell through before it expires in October.'},
+ {b:'Rabeloc 20mg', g:'Rabeprazole', tag:'new', note:'Added 9 days ago - not enough sales history to suggest a quantity.'},
+];
+const CATALOG = [
+ {b:'Cikatrin Powder', g:'Neomycin/Bacitracin', pack:'unit', upp:1, why:'Expiry risk - on Not suggested', srcs:['Nemel Pharmacy'], prices:{'Nemel Pharmacy':{last:3200,lastM:'Apr',stale:true}}, lo:2900, hi:3400},
+ {b:'Rabeloc 20mg', g:'Rabeprazole', pack:'box', upp:14, why:'New item - no history yet', srcs:['Geneith Pharma'], prices:{'Geneith Pharma':{last:8900,lastM:'Aug',stale:false}}, lo:8900, hi:8900},
+ {b:'Gestid Tabs', g:'Antacid', pack:'box', upp:100, why:'Enough stock for 34 days', srcs:['Bond Chemical'], prices:{'Bond Chemical':{last:5400,lastM:'Jul',stale:false}}, lo:5100, hi:5600},
+ {b:'Postinor 2', g:'Levonorgestrel', pack:'unit', upp:1, why:'Enough stock for 41 days', srcs:['Nemel Pharmacy','Bond Chemical'], prices:{'Nemel Pharmacy':{last:900,lastM:'Aug',stale:false},'Bond Chemical':{last:950,lastM:'Jun',stale:true}}, lo:850, hi:980},
+ {b:'Rocephin 1g Inj', g:'Ceftriaxone', pack:'unit', upp:1, why:'No sales in 90 days - dead stock', srcs:['Nemel Pharmacy'], prices:{'Nemel Pharmacy':{last:2600,lastM:'Mar',stale:true}}, lo:2400, hi:2800},
+ {b:'Blood Tonic (Astyfer)', g:'Iron/Vitamin complex', pack:'unit', upp:1, why:'Enough stock for 29 days', srcs:['Bond Chemical'], prices:{'Bond Chemical':{last:1800,lastM:'Jul',stale:false}}, lo:1650, hi:1900},
+];
+const EXPIRED = [
+ {b:'Mentos Fresh Action Sweet', g:'', units:7, days:16, done:false},
+ {b:'Morelife Ketoconazole Tablet', g:'Ketoconazole', units:3, days:23, done:false},
+ {b:'Blueband Butter', g:'', units:4, days:18, done:false},
+ {b:'Tricare Clopidogrel', g:'Clopidogrel', units:2, days:80, done:false},
+ {b:'Refucil Suspension 125mg/5ml', g:'Cefuroxime', units:1, days:22, done:false},
+];
+const EXPIRY_RISK = [
+ {b:'Cikatrin Powder', g:'Neomycin/Bacitracin', units:11, month:'October', rate:'4 per month'},
+];
+
+ITEMS.forEach(i=>{i.src=i.srcs[0];i.on=true;i.manual=false});
+
+/* ---- shared helpers ---- */
+function unitPrice(i){const p=i.prices[i.src];return p?Math.round(p.last/i.upp):0}
+function suggestedUnits(i){
+  if(i.manual) return i.qtyU || (BASE==='packs'?i.upp:10);
+  const raw=i.packs*i.upp*COVER/28;
+  if(BASE==='packs') return Math.max(1,Math.round(raw/i.upp))*i.upp;
+  const st=(raw>=200)?50:(raw>=50)?10:5;
+  return Math.max(st,Math.ceil(raw/st)*st);
+}
+function unitStep(i){const s=suggestedUnits(i);return (s>=200)?50:(s>=50)?10:5}
+function setQtySuggested(i){i.qtyU=suggestedUnits(i)}
+function itemCost(i){return i.qtyU*unitPrice(i)}
+function packsOf(i){return i.qtyU/i.upp}
+function qtyLabel(i){
+  if(BASE==='packs' && i.pack!=='unit'){
+    const p=Math.round(packsOf(i)*10)/10;
+    return {main:p+' '+i.pack+(p>1?(i.pack==='box'?'es':'s'):''), sub:i.qtyU.toLocaleString()+' units'};
+  }
+  return {main:i.qtyU.toLocaleString()+(i.qtyU>1?' units':' unit'), sub:(i.pack!=='unit')?'\u2248 '+(Math.round(packsOf(i)*10)/10)+' '+i.pack+(packsOf(i)>1?(i.pack==='box'?'es':'s'):''):''};
+}
+function parseCeiling(){return parseInt(document.getElementById('ceiling').value.replace(/[^0-9]/g,'')||'0',10)}
+function activeItems(){return ITEMS.filter(i=>i.on)}
+function totalCost(){return activeItems().reduce((t,i)=>t+itemCost(i),0)}
+function counts(){
+  const c={now:0,week:0,ok:0};
+  ITEMS.filter(i=>!i.manual).forEach(i=>c[i.urg]++);
+  return c;
+}
+
+/* ---- tabs ---- */
+function setTab(t){
+  TAB=t;
+  document.querySelectorAll('.subnav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
+  ['overview','reorder','expiry'].forEach(k=>{
+    document.getElementById('tab-'+k).classList.toggle('hidden',k!==t);
+  });
+  if(t==='overview')renderOverview();
+  if(t==='reorder')render();
+  if(t==='expiry')renderExpiry();
+}
+function goReorder(filter){
+  FILTER=filter||'all';
+  setTab('reorder');
+}
+
+/* ---- Overview ---- */
+function renderOverview(){
+  const c=counts();
+  const allGood=242;
+  const defs=[
+    {k:'now', n:c.now, t:'Running out', dot:'now', d:'5 days of stock or less at current sales pace.'},
+    {k:'week', n:c.week, t:'Low this week', dot:'week', d:'6 to 12 days of stock left.'},
+    {k:'ok', n:c.ok, t:'Getting low', dot:'ok', d:'Below your 28-day cover target.'},
+    {k:'good', n:allGood, t:'All good', dot:'good', d:'Enough stock for now. Not shown on the reorder list.', good:true},
+  ];
+  document.getElementById('ovCards').innerHTML=defs.map(d=>
+    `<button class="ov-card${d.good?' good':''}" ${d.good?'':`onclick="goReorder('${d.k}')"`}>
+      <div class="n">${d.n}</div>
+      <div class="t"><span class="dot ${d.dot}"></span>${d.t}</div>
+      <div class="d">${d.d}</div>
+    </button>`).join('');
+  const exp=EXPIRED.filter(e=>!e.done).length;
+  document.getElementById('ovNote').innerHTML =
+    `Counts come from each drug's real selling pace over the last 90 days, not fixed minimum levels. ` +
+    `<b>${c.now+c.week}</b> items need buying attention. ` +
+    (exp?`<b>${exp}</b> expired batch${exp>1?'es':''} to remove - see Expiry watch. `:'') +
+    `Tap a card to open the reorder list filtered to it.`;
+  const top=[...ITEMS].filter(i=>!i.manual).sort((a,b)=>b.score-a.score).slice(0,3);
+  document.getElementById('ovTop').innerHTML=top.map(i=>
+    `<div class="mini-row"><span class="dot ${i.urg}"></span>
+      <span class="nm">${i.b}</span>
+      <span class="why">Sold ${i.sold} in 90 days - ${i.cover} days of stock left</span>
+      <button class="go" onclick="goReorder('all')">To reorder</button>
+    </div>`).join('');
+  document.getElementById('reorderCnt').textContent=ITEMS.length;
+  const expLeft=EXPIRED.filter(e=>!e.done).length+EXPIRY_RISK.length;
+  const cnt=document.getElementById('expiryCnt');
+  cnt.textContent=expLeft;
+  cnt.className='cnt'+(EXPIRED.some(e=>!e.done)?' hot':'');
+}
+
+/* ---- Reorder (v5 logic) ---- */
+function renderChips(){
+  const c=counts();
+  const defs=[
+    {k:'all', label:'All', n:ITEMS.length, dot:null},
+    {k:'now', label:'Running out', n:c.now, dot:'now'},
+    {k:'week', label:'Low this week', n:c.week, dot:'week'},
+    {k:'ok', label:'Getting low', n:c.ok, dot:'ok'},
+  ];
+  document.getElementById('chips').innerHTML=defs.map(d=>
+    `<button class="${FILTER===d.k?'on':''}" onclick="setFilter('${d.k}')">${d.dot?`<span class="dot ${d.dot}"></span>`:''}${d.label} <span class="n">${d.n}</span></button>`
+  ).join('');
+}
+function setFilter(k){FILTER=k;render()}
+function srcLine(i){
+  const p=i.prices[i.src]||{};
+  const priceBit = p.last
+    ? `<span class="srcprice">last ${BASE==='packs'&&i.pack!=='unit'?fmt(p.last)+'/'+i.pack:fmt(Math.round(p.last/i.upp))+'/unit'} in ${p.lastM}</span>${p.stale?' <span class="stale">old price</span>':''}`
+    : `<span class="srcprice">no purchase from this supplier yet</span>`;
+  if(i.srcs.length>1){
+    return `<div class="srcline">From <select onchange="chgSrc('${i.b.replace(/'/g,"\\'")}',this.value)">${i.srcs.map(s=>`<option ${s===i.src?'selected':''}>${s}</option>`).join('')}</select> ${priceBit}</div>`;
+  }
+  return `<div class="srcline">From ${i.src} &middot; ${priceBit}</div>`;
+}
+function render(){
+  renderChips();
+  const ceiling=parseCeiling();
+  const spend=totalCost();
+  const visible=ITEMS.filter(i=>FILTER==='all'||i.manual||i.urg===FILTER);
+  const groups={};
+  visible.forEach(i=>{(groups[i.src]=groups[i.src]||[]).push(i)});
+  const sEl=document.getElementById('suppliers');sEl.innerHTML='';
+  Object.keys(groups).forEach(sup=>{
+    const items=groups[sup].sort((a,b)=>(b.score||0)-(a.score||0));
+    const act=items.filter(i=>i.on);
+    const total=act.reduce((t,i)=>t+itemCost(i),0);
+    const div=document.createElement('div');div.className='supplier';
+    div.innerHTML=`<div class="supplier-head"><div class="name">${sup}</div><div class="count">${act.length} item${act.length!==1?'s':''}</div><div class="total">${fmt(total)}</div><button class="po" onclick="openPO('${sup.replace(/'/g,"\\'")}')">Preview</button></div>`+
+      items.map(i=>rowHTML(i)).join('');
+    sEl.appendChild(div);
+  });
+  document.getElementById('excluded').innerHTML = GATED.map(g=>{
+    const label=g.tag==='expiry'?'Expiry risk':'New item';
+    return `<div class="ex-row"><div><span style="font-weight:600">${g.b}</span> <span class="g">${g.g}</span><div class="reason">${g.note}</div></div><span class="tag ${g.tag}">${label}</span></div>`;
+  }).join('');
+  const band=document.getElementById('band');
+  const pct=ceiling?Math.min(100,spend/ceiling*100):0;
+  document.getElementById('bandFill').style.width=pct+'%';
+  const amtEl=document.getElementById('bandAmt');
+  amtEl.textContent=fmt(spend);
+  amtEl.className='amt'+(ceiling&&spend>ceiling?' over':'');
+  let cls='', txt='Within ceiling';
+  if(ceiling && spend>ceiling){cls='over';txt=fmt(spend-ceiling)+' over'}
+  else if(ceiling && spend>ceiling*0.9){cls='near';txt='Close to ceiling'}
+  else if(!ceiling){txt='No ceiling set'}
+  band.className='totalline '+cls;
+  document.getElementById('bandState').textContent=txt;
+  const n=activeItems().length;
+  document.getElementById('sumItems').textContent=n+' items';
+  document.getElementById('sumCost').textContent=fmt(spend);
+  const vsEl=document.getElementById('sumVs'), vsL=document.getElementById('sumVsL');
+  if(ceiling){
+    if(spend<=ceiling){vsEl.textContent=fmt(ceiling-spend);vsEl.className='v mono';vsL.textContent='under ceiling'}
+    else{vsEl.textContent=fmt(spend-ceiling);vsEl.className='v mono overv';vsL.textContent='over ceiling'}
+  } else {vsEl.textContent='-';vsL.textContent='no ceiling set'}
+  document.getElementById('coverV').textContent=COVER+' days';
+  document.getElementById('baseUnits').className=BASE==='units'?'on':'';
+  document.getElementById('basePacks').className=BASE==='packs'?'on':'';
+  document.getElementById('reorderCnt').textContent=ITEMS.length;
+}
+function rowHTML(i){
+  const safe=i.b.replace(/'/g,"\\'");
+  const ql=qtyLabel(i);
+  const need = i.manual
+    ? `<span class="manualtag">Added by you - set the quantity you want.</span>`
+    : `Sold <b>${i.sold}</b> in 90 days &middot; <b>${i.cover} days</b> left &middot; needs about <b>${suggestedUnits(i).toLocaleString()} units</b>`;
+  return `<div class="row ${i.on?'':'off'}">
+    <div class="urg ${i.manual?'manual':i.urg}"></div>
+    <div>
+      <span class="b">${i.b}</span><span class="g">${i.g}</span>
+      <div class="meta">${need}</div>
+      ${srcLine(i)}
+    </div>
+    <div class="qty">
+      <button onclick="chg('${safe}',-1)" ${i.on?'':'disabled'}>&minus;</button>
+      <div class="q">${ql.main}${ql.sub?`<small>${ql.sub}</small>`:''}</div>
+      <button onclick="chg('${safe}',1)" ${i.on?'':'disabled'}>+</button>
+    </div>
+    <div class="rowend">
+      <div class="cost">${i.on?fmt(itemCost(i)):'-'}</div>
+      <button class="skip" onclick="toggle('${safe}')">${i.on?(i.manual?'Remove':'Skip'):'Add back'}</button>
+    </div>
+  </div>`;
+}
+function chg(name,d){
+  const it=ITEMS.find(i=>i.b===name);if(!it||!it.on)return;
+  const step=(BASE==='packs'&&it.pack!=='unit')?it.upp:unitStep(it);
+  it.qtyU=Math.max(step, it.qtyU+d*step);
+  render();
+}
+function toggle(name){
+  const it=ITEMS.find(i=>i.b===name);if(!it)return;
+  if(it.manual&&it.on){ITEMS.splice(ITEMS.indexOf(it),1);render();return}
+  it.on=!it.on;
+  if(it.on)setQtySuggested(it);
+  render();
+}
+function chgSrc(name,src){
+  const it=ITEMS.find(i=>i.b===name);if(!it)return;
+  it.src=src;render();
+}
+function chgCover(d){
+  COVER=Math.min(56,Math.max(7,COVER+d));
+  ITEMS.forEach(i=>{if(i.on&&!i.manual)setQtySuggested(i)});
+  render();
+}
+function setBase(b){
+  BASE=b;
+  ITEMS.forEach(i=>{if(i.on&&!i.manual)setQtySuggested(i)});
+  render();
+}
+function fitToCeiling(){
+  const ceiling=parseCeiling();
+  if(!ceiling)return;
+  ITEMS.forEach(i=>{i.on=true;if(!i.manual)setQtySuggested(i)});
+  const byScore=ITEMS.filter(i=>!i.manual).sort((a,b)=>a.score-b.score);
+  let idx=0;
+  while(totalCost()>ceiling && idx<byScore.length){
+    byScore[idx].on=false;idx++;
+  }
+  render();
+}
+function resetAll(){
+  FILTER='all';
+  for(let k=ITEMS.length-1;k>=0;k--) if(ITEMS[k].manual) ITEMS.splice(k,1);
+  ITEMS.forEach(i=>{i.on=true;setQtySuggested(i);i.src=i.srcs[0]});
+  if(TAB==='reorder')render();
+}
+
+/* ---- Add item ---- */
+const addInput=document.getElementById('addInput'), addList=document.getElementById('addList');
+addInput.addEventListener('input',()=>{
+  const q=addInput.value.trim().toLowerCase();
+  if(q.length<2){addList.classList.remove('open');return}
+  const onList=new Set(ITEMS.map(i=>i.b));
+  const hits=CATALOG.filter(c=>!onList.has(c.b)&&(c.b.toLowerCase().includes(q)||c.g.toLowerCase().includes(q))).slice(0,6);
+  addList.innerHTML = hits.length
+    ? hits.map(c=>`<div class="opt" onclick="addItem('${c.b.replace(/'/g,"\\'")}')"><div><div class="nm">${c.b}</div><div class="gn">${c.g}</div></div><div class="why">${c.why}</div></div>`).join('')
+    : `<div class="none">Nothing matching in your catalog.</div>`;
+  addList.classList.add('open');
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.addwrap'))addList.classList.remove('open')});
+function addItem(name){
+  const c=CATALOG.find(x=>x.b===name);if(!c)return;
+  const it={b:c.b,g:c.g,urg:'ok',manual:true,sold:0,cover:0,pack:c.pack,upp:c.upp,packs:1,score:0,
+    srcs:c.srcs,prices:c.prices,lo:c.lo,hi:c.hi,src:c.srcs[0],on:true};
+  it.qtyU = BASE==='packs'&&c.pack!=='unit' ? c.upp : 10;
+  ITEMS.push(it);
+  addInput.value='';addList.classList.remove('open');
+  render();
+}
+
+/* ---- Expiry watch ---- */
+function renderExpiry(){
+  const exp=EXPIRED;
+  document.getElementById('expiredH').textContent=`Expired - remove from stock (${exp.filter(e=>!e.done).length})`;
+  document.getElementById('expiredRows').innerHTML=exp.map((e,idx)=>
+    `<div class="exp-row">
+      <div><span class="b">${e.b}</span>${e.g?`<span class="g">${e.g}</span>`:''}
+        <div class="why">Batch of <b>${e.units} unit${e.units>1?'s':''}</b> expired <b>${e.days} days ago</b>.</div>
+      </div>
+      <div class="qtyc">${e.units} unit${e.units>1?'s':''}</div>
+      ${e.done?'<span class="exp-done">Removed</span>':`<button class="btn-sm btn-remove" onclick="removeExpired(${idx})">Remove from stock</button>`}
+    </div>`).join('');
+  document.getElementById('riskH').textContent=`Will not sell through before expiry (${EXPIRY_RISK.length})`;
+  document.getElementById('riskRows').innerHTML=EXPIRY_RISK.map(e=>
+    `<div class="exp-row">
+      <div><span class="b">${e.b}</span><span class="g">${e.g}</span>
+        <div class="why"><b class="soon">${e.units} units</b> in stock, selling ${e.rate} - will not finish before <b class="soon">${e.month}</b>. Not suggested for reorder.</div>
+      </div>
+      <div class="qtyc">${e.units} units</div>
+      <button class="btn-sm btn-flag">Plan a promo</button>
+    </div>`).join('');
+  renderOverview===undefined||document.getElementById('expiryCnt');
+  const expLeft=EXPIRED.filter(e=>!e.done).length+EXPIRY_RISK.length;
+  const cnt=document.getElementById('expiryCnt');
+  cnt.textContent=expLeft;
+  cnt.className='cnt'+(EXPIRED.some(e=>!e.done)?' hot':'');
+}
+function removeExpired(idx){
+  EXPIRED[idx].done=true;
+  renderExpiry();
+}
+
+/* ---- Export ---- */
+let currentPOText='', currentSup='';
+function listText(sup){
+  const items=ITEMS.filter(i=>i.on&&i.src===sup).sort((a,b)=>(b.score||0)-(a.score||0));
+  const total=items.reduce((t,i)=>t+itemCost(i),0);
+  const ds=new Date(2026,7,19).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  let t=`BUY LIST - ${ds}\nEchie Pharmacy - Main\nFor: ${sup}\n\n`;
+  items.forEach((i,n)=>{
+    const p=i.prices[i.src];
+    const q = BASE==='packs'&&i.pack!=='unit' ? `${qtyLabel(i).main} = ${i.qtyU.toLocaleString()} units` : `${i.qtyU.toLocaleString()} units`;
+    const pr = p&&p.last
+      ? (BASE==='packs'&&i.pack!=='unit' ? `We last paid ${fmt(p.last)}/${i.pack} - please confirm current price` : `We last paid ${fmt(Math.round(p.last/i.upp))}/unit - please confirm current price`)
+      : `Please quote current price`;
+    t+=`${n+1}. ${i.b} (${i.g})\n   ${q}\n   ${pr}\n\n`;
+  });
+  t+=`${items.length} items. Estimated at our last prices: ${fmt(total)}\nKindly price this list and note anything out of stock.\n\nSent from June PMS`;
+  return t;
+}
+function openPO(sup){
+  const sups=[...new Set(ITEMS.filter(i=>i.on).map(i=>i.src))];
+  if(!sups.length)return;
+  currentSup = sup && sups.includes(sup) ? sup : sups[0];
+  document.getElementById('poTabs').innerHTML=sups.map(s=>`<button class="${s===currentSup?'on':''}" onclick="openPO('${s.replace(/'/g,"\\'")}')">${s.split(' ')[0]}</button>`).join('');
+  currentPOText=listText(currentSup);
+  document.getElementById('poTitle').textContent='Buy list - '+currentSup;
+  document.getElementById('poPaper').textContent=currentPOText;
+  document.getElementById('overlay').classList.add('open');
+}
+function closePO(){document.getElementById('overlay').classList.remove('open')}
+function sendWA(){window.open('https://wa.me/?text='+encodeURIComponent(currentPOText),'_blank')}
+function copyPO(){
+  navigator.clipboard.writeText(currentPOText).then(()=>{
+    const b=document.getElementById('copyBtn');
+    b.textContent='Copied';setTimeout(()=>b.textContent='Copy as text',1500);
+  });
+}
+document.getElementById('ceiling').addEventListener('change',render);
+document.getElementById('ceiling').addEventListener('blur',e=>{
+  e.target.value=parseCeiling().toLocaleString('en-NG');render();
+});
+
+/* init */
+ITEMS.forEach(i=>setQtySuggested(i));
+renderOverview();
+</script>
+</body>
+</html>
