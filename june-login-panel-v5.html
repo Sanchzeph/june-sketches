@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>June PMS - Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#008C72; --teal-dark:#00745E; --surf:#3FD0B6;
+  --navy:#0B1D2A; --navy-2:#10243A;
+  --paper:#F7F5F0; --paper-2:#FFFFFF;
+  --marigold:#F2B33D;
+  --clay:#C0392B;
+  --ink:#16232E; --ink-2:#4A5A68; --ink-3:#8A96A1;
+  --line:#E5E2DA;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);font-size:14px;background:var(--paper)}
+.mono{font-family:'DM Mono',monospace}
+button{font-family:'DM Sans',sans-serif}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px;border-radius:4px}
+
+.switch{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;background:var(--navy);border-radius:24px;padding:4px;gap:4px;box-shadow:0 6px 20px rgba(11,29,42,.3)}
+.switch button{border:none;background:transparent;color:#9FB0BD;font-size:12.5px;font-weight:600;padding:8px 18px;border-radius:20px;cursor:pointer}
+.switch button.on{background:var(--teal);color:#fff}
+
+/* ================== LOGIN LAYOUT ================== */
+.wrap{display:grid;grid-template-columns:minmax(400px,42%) 1fr;min-height:100vh}
+.wrap.hide{display:none}
+
+/* ---- left: the form ---- */
+.left{background:
+   radial-gradient(1200px 500px at 20% -10%, #FFFFFF 0%, transparent 60%),
+   var(--paper);
+  display:flex;align-items:center;justify-content:center;padding:48px 40px;position:relative}
+.left::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(var(--line), transparent)}
+.card{width:100%;max-width:400px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.brandrow{display:flex;align-items:center;gap:10px;margin-bottom:44px}
+.brandrow .mark{width:38px;height:38px;border-radius:11px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.brandrow .nm{font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brandrow .nm span{color:var(--teal)}
+.greet{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal-dark);margin-bottom:10px}
+.card h1{font-size:34px;font-weight:900;letter-spacing:-1.2px;line-height:1.05;margin-bottom:6px}
+.card .sub{color:var(--ink-2);font-size:14px;margin-bottom:34px}
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:12.5px;font-weight:700;margin-bottom:7px;letter-spacing:.2px}
+.fld .box{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;transition:border-color .15s, box-shadow .15s}
+.fld .box:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px rgba(0,140,114,.10)}
+.fld input{flex:1;border:none;outline:none;background:transparent;padding:14px 16px;font-family:'DM Sans',sans-serif;font-size:14.5px;color:var(--ink)}
+.fld .eye{border:none;background:none;color:var(--ink-3);cursor:pointer;padding:0 14px;font-size:15px}
+.rowline{display:flex;justify-content:space-between;align-items:center;margin:4px 0 22px}
+.rowline .remember{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+.rowline .forgot{color:var(--teal-dark);font-weight:700;font-size:13px;text-decoration:none}
+.signin{width:100%;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:transform .12s, background .15s;box-shadow:0 10px 24px -10px rgba(0,140,114,.55)}
+.signin:hover{background:var(--teal-dark);transform:translateY(-1px)}
+.orline{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12.5px;margin:20px 0}
+.orline::before,.orline::after{content:'';flex:1;height:1px;background:var(--line)}
+.google{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
+.google:hover{border-color:#CFCBC0}
+.g-ico{font-weight:900;color:#DB4437}
+.foot{margin-top:38px;font-size:12px;color:var(--ink-3)}
+.foot a{color:var(--teal-dark);font-weight:600;text-decoration:none}
+
+/* ---- right: the panel ---- */
+.panel{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--navy)}
+.layer{position:absolute;inset:0;transition:opacity .8s ease}
+.brandmark{position:absolute;top:24px;right:30px;z-index:6;color:rgba(255,255,255,.92);font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.brandmark .dotlive{width:7px;height:7px;border-radius:50%;background:var(--surf);animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* capsule field - the signature */
+.caps{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.cap{position:absolute;border-radius:999px;opacity:.13;animation:drift linear infinite}
+.cap::after{content:'';position:absolute;top:0;bottom:0;left:0;width:50%;background:rgba(255,255,255,.55);border-radius:999px 0 0 999px}
+.cap.round{border-radius:50%}
+.cap.round::after{width:100%;height:34%;top:12%;left:0;border-radius:50%;background:rgba(255,255,255,.4)}
+@keyframes drift{
+  from{transform:translateY(110vh) rotate(var(--r0))}
+  to{transform:translateY(-30vh) rotate(var(--r1))}
+}
+
+/* slides */
+.slides{position:relative;flex:1;z-index:3}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:64px 72px 130px;opacity:0;transform:translateX(26px) scale(.985);transition:opacity .55s ease, transform .55s ease;pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.pat{position:absolute;inset:0;pointer-events:none;z-index:0}
+.slide>*:not(.pat){position:relative;z-index:2}
+
+.eyebrow{font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:6px;margin-bottom:22px;width:fit-content}
+.eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--marigold);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,179,61,.7)}70%{box-shadow:0 0 0 9px rgba(242,179,61,0)}100%{box-shadow:0 0 0 0 rgba(242,179,61,0)}}
+.slide h2{font-size:clamp(28px,3.4vw,44px);font-weight:900;letter-spacing:-1.4px;line-height:1.04;max-width:560px;margin-bottom:16px}
+.slide h2 .hl{background:linear-gradient(transparent 64%, rgba(242,179,61,.5) 64%)}
+.slide p.body{font-size:16.5px;line-height:1.65;max-width:500px;margin-bottom:26px;opacity:.92}
+.cta{display:inline-flex;align-items:center;gap:10px;border:none;border-radius:999px;font-size:14px;font-weight:800;padding:14px 26px;cursor:pointer;width:fit-content;transition:transform .15s, box-shadow .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta .arr{transition:transform .2s}
+.cta:hover .arr{transform:translateX(4px)}
+.emoji-acc{position:absolute;top:46px;left:72px;font-size:46px;transform:rotate(-8deg);z-index:2}
+.recallcard{border-radius:14px;padding:18px 22px;max-width:540px;margin-bottom:24px;backdrop-filter:blur(2px)}
+.recallcard .r1{font-weight:800;font-size:15.5px}
+.recallcard .r2{font-family:'DM Mono',monospace;font-size:12.5px;margin-top:6px;opacity:.9}
+.recallcard .r3{font-family:'DM Mono',monospace;font-size:11px;margin-top:10px;opacity:.7}
+.imgph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
+.imgph .box{border:2px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.5);border-radius:16px;padding:56px 76px;font-size:14px;text-align:center}
+.slide.is-image{justify-content:flex-end;padding-bottom:150px}
+.slide.is-image h2{font-size:30px}
+
+/* controls + ticker */
+.panel-bottom{position:absolute;left:0;right:0;bottom:44px;z-index:5;padding:0 72px;display:flex;align-items:center;gap:16px}
+.dots{display:flex;gap:8px;align-items:center}
+.dot-nav{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);border:none;cursor:pointer;padding:0;position:relative}
+.dot-nav.on{background:#fff}
+.dot-nav.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55)}
+.progressbar{flex:1;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
+.progressbar .p{height:100%;background:#fff;width:0%}
+@keyframes prog{from{width:0}to{width:100%}}
+.pausebtn{border:none;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:11px}
+
+.ticker{position:absolute;left:0;right:0;bottom:0;z-index:5;background:rgba(6,17,26,.55);backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.10);overflow:hidden;height:34px;display:flex;align-items:center}
+.ticker .rail{display:flex;gap:0;white-space:nowrap;animation:crawl 38s linear infinite}
+.ticker span{font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:1.2px;color:rgba(255,255,255,.82);padding:0 26px;text-transform:uppercase}
+.ticker b{color:var(--surf);font-weight:500}
+@keyframes crawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+@media (prefers-reduced-motion: reduce){
+  .caps,.ticker .rail{animation:none!important}
+  .cap{display:none}
+  .card{animation:none}
+}
+
+/* ================== COMPOSER ================== */
+.composer{max-width:1180px;margin:0 auto;padding:78px 32px 60px;display:none}
+.composer.show{display:block}
+.composer h1{font-size:21px;font-weight:800;margin-bottom:4px}
+.composer .sub2{color:var(--ink-2);font-size:13px;margin-bottom:24px}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.comp-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.comp-card h3{font-size:14px;font-weight:800;margin-bottom:16px}
+.f{margin-bottom:16px}
+.f label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.f input[type=text],.f textarea,.f input[type=date]{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13.5px;background:#fff;color:var(--ink)}
+.f textarea{min-height:76px;resize:vertical}
+.typegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.typegrid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;font-size:11.5px;font-weight:600;color:var(--ink-2);cursor:pointer;text-align:center}
+.typegrid button.on{border-color:var(--teal);background:#E6F4F1;color:var(--teal-dark)}
+.typegrid .ico{font-size:17px;display:block;margin-bottom:5px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:11px;color:var(--ink-3);margin-top:5px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:42px;height:42px;border-radius:11px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset}
+.sw.locked{opacity:.3;cursor:not-allowed}
+.patpick{display:flex;gap:8px;flex-wrap:wrap}
+.patpick button{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:11.5px;font-weight:600;color:var(--ink-2);padding:8px 13px;cursor:pointer}
+.patpick button.on{border-color:var(--teal);background:#E6F4F1;color:var(--teal-dark)}
+.pubbtn{width:100%;background:var(--teal);color:#fff;border:none;border-radius:11px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px}
+.preview-shell{border-radius:16px;overflow:hidden;position:relative;min-height:440px;display:flex;background:var(--navy)}
+.queue{margin-top:24px}
+.queue h3{font-size:14px;font-weight:800;margin-bottom:10px}
+.q-row{display:grid;grid-template-columns:110px 1fr 130px 100px 90px;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 16px;margin-bottom:8px;font-size:12.5px}
+.q-row .ttl{font-weight:700;font-size:13px}
+.q-tag{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:11px;width:fit-content}
+.q-tag.feature{background:#E6F4F1;color:var(--teal-dark)}
+.q-tag.blog{background:#E8EEF7;color:#38557E}
+.q-tag.safety{background:#FDEDEB;color:var(--clay)}
+.q-tag.ad{background:#EFEBFB;color:#6D5BD0}
+.q-tag.image{background:#F0EEE8;color:var(--ink-2)}
+.q-row .dates{color:var(--ink-3);font-family:'DM Mono',monospace;font-size:11px}
+.q-row .st{font-weight:800;font-size:11.5px}
+.q-row .st.live{color:var(--teal-dark)}
+.q-row .act{border:none;background:none;color:var(--ink-3);text-decoration:underline;font-size:11.5px;cursor:pointer;text-align:right}
+.pinned-note{font-size:11.5px;color:var(--clay);font-weight:700}
+
+@media(max-width:940px){
+  .wrap{grid-template-columns:1fr}
+  .left{padding:80px 24px 40px}
+  .panel{min-height:520px}
+  .slide{padding:48px 28px 150px}
+  .emoji-acc{top:22px;left:28px;font-size:34px}
+  .panel-bottom{padding:0 28px;bottom:44px}
+  .comp-grid{grid-template-columns:1fr}
+  .q-row{grid-template-columns:1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <button id="swLogin" class="on" onclick="setView('login')">Login page</button>
+  <button id="swComp" onclick="setView('composer')">Composer</button>
+</div>
+
+<div class="wrap" id="loginView">
+  <div class="left">
+    <div class="card">
+      <div class="brandrow"><div class="mark">+J</div><div class="nm">June<span>PMS</span></div></div>
+      <div class="greet" id="greet">Good morning</div>
+      <h1>Sign in to<br>your pharmacy.</h1>
+      <div class="sub">Your counter, inventory, and patients - right where you left them.</div>
+      <div class="fld">
+        <label for="em">Email address</label>
+        <div class="box"><input id="em" type="email" placeholder="you@pharmacy.com" autocomplete="email"></div>
+      </div>
+      <div class="fld">
+        <label for="pw">Password</label>
+        <div class="box"><input id="pw" type="password" autocomplete="current-password"><button class="eye" onclick="togglePw()" aria-label="Show password">&#128065;</button></div>
+      </div>
+      <div class="rowline">
+        <label class="remember"><input type="checkbox" checked> Keep me signed in</label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+      <button class="signin">Sign in</button>
+      <div class="orline">or</div>
+      <button class="google"><span class="g-ico">G</span> Continue with Google</button>
+      <div class="foot">New to June? <a href="#">Ask us for a demo</a> &middot; Need help? WhatsApp <a href="#">0703 977 4805</a></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panelRoot">
+    <div class="layer" id="bgA"></div>
+    <div class="layer" id="bgB" style="opacity:0"></div>
+    <div class="caps" id="caps"></div>
+    <div class="brandmark"><span class="dotlive"></span> June network</div>
+    <div class="slides" id="slides"></div>
+    <div class="panel-bottom">
+      <div class="dots" id="dots"></div>
+      <div class="progressbar"><div class="p" id="prog"></div></div>
+      <button class="pausebtn" id="pauseBtn" onclick="togglePause()" aria-label="Pause rotation">&#10074;&#10074;</button>
+    </div>
+    <div class="ticker" aria-hidden="true"><div class="rail" id="tickerRail"></div></div>
+  </div>
+</div>
+
+<div class="composer" id="composerView">
+  <h1>Login panel posts</h1>
+  <div class="sub2">What every pharmacy sees while signing in. Safety notices pin to the front and lock their look.</div>
+  <div class="comp-grid">
+    <div class="comp-card">
+      <h3>New post</h3>
+      <div class="f">
+        <label>Post type</label>
+        <div class="typegrid" id="typeGrid">
+          <button data-t="feature" class="on"><span class="ico">&#10024;</span>Feature</button>
+          <button data-t="blog"><span class="ico">&#9998;</span>Blog</button>
+          <button data-t="safety"><span class="ico">&#9888;</span>Safety</button>
+          <button data-t="image"><span class="ico">&#128247;</span>Image</button>
+          <button data-t="ad"><span class="ico">&#128226;</span>Advert</button>
+        </div>
+      </div>
+      <div class="f"><label>Theme</label>
+        <div class="swatches" id="swatches"></div>
+        <div class="hint">Safety posts are always clay red - theme locked.</div>
+      </div>
+      <div class="f"><label>Backdrop pattern</label>
+        <div class="patpick" id="patPick">
+          <button data-p="dots" class="on">Dots</button>
+          <button data-p="waves">Waves</button>
+          <button data-p="grid">Grid</button>
+          <button data-p="crosses">Crosses</button>
+          <button data-p="none">None</button>
+        </div>
+      </div>
+      <div class="f"><label>Badge text</label><input type="text" id="cBadge" value="New feature"></div>
+      <div class="f"><label>Headline</label><input type="text" id="cHead" value="Your reorder list now *writes itself*"><div class="hint">Wrap a phrase in *stars* to highlight it.</div></div>
+      <div class="f"><label>Body text (optional)</label><textarea id="cBody">June now builds your buy list from what you actually sell - with quantities, prices you last paid, and a WhatsApp-ready list for your wholesaler.</textarea></div>
+      <div class="f frow">
+        <div><label>Button label (optional)</label><input type="text" id="cCta" value="See how it works"></div>
+        <div><label>Button link</label><input type="text" id="cUrl" value="https://pulse.junehs.io/reorder"></div>
+      </div>
+      <div class="f frow">
+        <div><label>Start date</label><input type="date" id="cStart" value="2026-08-19"></div>
+        <div><label>End date</label><input type="date" id="cEnd" value="2026-09-19"></div>
+      </div>
+      <div class="f"><label>Emoji accent (optional)</label><input type="text" id="cEmoji" value="" placeholder="One emoji, e.g. &#127881;" maxlength="4"></div>
+      <div class="f"><label>Attention effects</label>
+        <label style="font-weight:400;display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="cPulse" checked> Pulsing dot on the badge</label>
+        <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cHl" checked> Highlight the starred phrase</label>
+      </div>
+      <button class="pubbtn" onclick="publish()">Publish to login screen</button>
+      <div class="hint" style="margin-top:8px">Max 6 live posts. One advert at a time, vetting confirmed at publish. Safety posts: owner-level admins only.</div>
+    </div>
+    <div class="comp-card">
+      <h3>Live preview</h3>
+      <div class="preview-shell" id="previewShell">
+        <div class="layer" id="pvBg"></div>
+        <div class="slides" id="previewSlide" style="position:relative;flex:1"></div>
+      </div>
+    </div>
+  </div>
+  <div class="queue">
+    <h3>Scheduled and live posts</h3>
+    <div id="queueRows"></div>
+  </div>
+</div>
+
+<script>
+/* ============ THEMES: inline styles, immune to CSS specificity ============ */
+const THEMES={
+  teal:   {bg:'linear-gradient(140deg,#0AA89E 0%,#008C72 55%,#00745E 100%)', fg:'#FFFFFF', eyebrowBg:'rgba(255,255,255,.16)', eyebrowFg:'#FFFFFF', ctaBg:'#FFFFFF', ctaFg:'#00745E', capA:'#FFFFFF', capB:'#3FD0B6', sw:'linear-gradient(140deg,#0AA89E,#00745E)'},
+  navy:   {bg:'linear-gradient(140deg,#16324A 0%,#0B1D2A 60%,#10243A 100%)', fg:'#FFFFFF', eyebrowBg:'rgba(63,208,182,.16)', eyebrowFg:'#3FD0B6', ctaBg:'#3FD0B6', ctaFg:'#0B1D2A', capA:'#3FD0B6', capB:'#FFFFFF', sw:'linear-gradient(140deg,#16324A,#10243A)'},
+  violet: {bg:'linear-gradient(140deg,#4B3FA6 0%,#6D5BD0 70%)', fg:'#FFFFFF', eyebrowBg:'rgba(255,255,255,.16)', eyebrowFg:'#F0EDFF', ctaBg:'#FFFFFF', ctaFg:'#4B3FA6', capA:'#FFFFFF', capB:'#C9BEF5', sw:'linear-gradient(140deg,#4B3FA6,#6D5BD0)'},
+  sunrise:{bg:'linear-gradient(140deg,#B45309 0%,#D97706 55%,#B45309 100%)', fg:'#FFFFFF', eyebrowBg:'rgba(255,255,255,.18)', eyebrowFg:'#FFF3DC', ctaBg:'#FFFFFF', ctaFg:'#B45309', capA:'#FFFFFF', capB:'#F2B33D', sw:'linear-gradient(140deg,#D97706,#B45309)'},
+  ink:    {bg:'linear-gradient(160deg,#1A2733 0%,#0B1D2A 100%)', fg:'#FFFFFF', eyebrowBg:'rgba(255,255,255,.12)', eyebrowFg:'#C7D2DA', ctaBg:'#F2B33D', ctaFg:'#0B1D2A', capA:'#F2B33D', capB:'#3FD0B6', sw:'linear-gradient(160deg,#1A2733,#0B1D2A)'},
+  mint:   {bg:'linear-gradient(140deg,#3FD0B6 0%,#9FE8DA 100%)', fg:'#0B1D2A', eyebrowBg:'rgba(11,29,42,.14)', eyebrowFg:'#0B1D2A', ctaBg:'#0B1D2A', ctaFg:'#FFFFFF', capA:'#0B1D2A', capB:'#008C72', sw:'linear-gradient(140deg,#3FD0B6,#9FE8DA)'},
+  safety: {bg:'linear-gradient(140deg,#8E2A20 0%,#C0392B 60%,#A93226 100%)', fg:'#FFFFFF', eyebrowBg:'#FFFFFF', eyebrowFg:'#C0392B', ctaBg:'#FFFFFF', ctaFg:'#A93226', capA:'', capB:'', sw:''}
+};
+/* patterns as inline SVG backgrounds - also immune to the cascade */
+function patStyle(name,dark){
+  const c = dark ? '%230B1D2A' : '%23FFFFFF';
+  const P={
+    dots:`background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='46'><circle cx='6' cy='6' r='2' fill='${c}'/></svg>");opacity:.10;`,
+    waves:`background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M0 30 Q15 18 30 30 T60 30' stroke='${c}' fill='none' stroke-width='2'/></svg>");opacity:.10;`,
+    grid:`background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><path d='M44 0H0V44' stroke='${c}' fill='none' stroke-width='1'/></svg>");opacity:.08;`,
+    crosses:`background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><path d='M24 18h8v6h6v8h-6v6h-8v-6h-6v-8h6z' fill='${c}'/></svg>");opacity:.07;`,
+    none:'display:none;'
+  };
+  return P[name]||P.dots;
+}
+
+/* ============ posts ============ */
+let POSTS=[
+ {type:'feature', theme:'teal', pat:'dots', emoji:'', badge:'New feature', head:'Your reorder list now *writes itself*', body:'June builds your buy list from what you actually sell - quantities, the prices you last paid, and a WhatsApp-ready list for your wholesaler.', cta:'See how it works', pulse:true, hl:true, start:'19 Aug', end:'19 Sep', live:true},
+ {type:'safety', theme:'safety', pat:'none', emoji:'', badge:'NAFDAC recall', head:'Recalled: check your shelf today', body:'', cta:'See the official NAFDAC notice', pulse:false, hl:false, start:'15 Aug', end:'15 Sep', live:true,
+  recall:{name:'Paracetamol 500mg - Batch PCM-2261A', detail:'NAFDAC/RC/2026/041 - remove from sale and quarantine', src:'Source: NAFDAC public alert, 15 Aug 2026'}},
+ {type:'blog', theme:'navy', pat:'waves', emoji:'', badge:'From The June Pulse', head:'Availability beats price at the wholesale counter', body:'What 15 pharmacies taught us about how stock decisions really get made - and what it means for your margins.', cta:'Read on the Pulse', pulse:false, hl:false, start:'12 Aug', end:'12 Oct', live:true},
+ {type:'feature', theme:'mint', pat:'crosses', emoji:'\\u{1F389}', badge:'Milestone', head:'\\u20A6104 million sold through June - *thank you*', body:'Pharmacies on June have processed over 24,000 transactions. Here is to the counters, the late nights, and the communities you serve.', cta:'', pulse:false, hl:true, start:'01 Aug', end:'01 Oct', live:true},
+ {type:'image', theme:'ink', pat:'none', emoji:'', badge:'', head:'Pharmacy life, powered by June', body:'', cta:'', pulse:false, hl:false, start:'01 Aug', end:'01 Oct', live:true, image:true},
+ {type:'ad', theme:'violet', pat:'grid', emoji:'', badge:'Partner offer', head:'Emzor - trade discounts for June pharmacies', body:'Registered June pharmacies get partner pricing on selected Emzor lines this month. Show your June profile at participating wholesalers.', cta:'View the offer', pulse:false, hl:false, start:'10 Aug', end:'31 Aug', live:true},
+];
+let CUR=0,PAUSED=false,timer=null,activeBg='A';
+const DUR=7500;
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function headHTML(p){
+  let h=esc(p.head);
+  if(p.hl&&p.type!=='safety') h=h.replace(/\\*(.+?)\\*/g,'<span class="hl">$1</span>');
+  else h=h.replace(/\\*/g,'');
+  return h;
+}
+const themeOf=p=>THEMES[p.type==='safety'?'safety':(p.theme||'teal')];
+
+function slideHTML(p,idx,forPreview){
+  const T=themeOf(p);
+  const dark=T.fg!=='#FFFFFF';
+  const pat=(p.type==='safety'||p.pat==='none')?'':`<div class="pat" style="${patStyle(p.pat||'dots',dark)}"></div>`;
+  const emoji=(p.emoji&&p.type!=='safety')?`<div class="emoji-acc">${esc(p.emoji)}</div>`:'';
+  const showPulse=p.pulse&&p.type!=='safety';
+  const eyebrow=p.badge?`<span class="eyebrow" style="background:${T.eyebrowBg};color:${T.eyebrowFg}">${showPulse?'<span class="pulse"></span>':''}${esc(p.badge)}</span>`:'';
+  const bodyTx=p.body?`<p class="body" style="color:${T.fg}">${esc(p.body)}</p>`:'';
+  const cta=p.cta?`<button class="cta" style="background:${T.ctaBg};color:${T.ctaFg}">${esc(p.cta)} <span class="arr">&#8594;</span></button>`:'';
+  const bgStyle=forPreview?`background:${T.bg};`:'';
+  if(p.type==='image'){
+    return `<div class="slide is-image ${idx===CUR?'on':''}" data-i="${idx}" style="${bgStyle}">
+      <div class="imgph"><div class="box">Full-bleed image<br><small>uploaded by June admin</small></div></div>
+      ${emoji}<h2 style="color:${T.fg}">${headHTML(p)}</h2></div>`;
+  }
+  const recall=p.recall?`<div class="recallcard" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff">
+    <div class="r1">${esc(p.recall.name)}</div><div class="r2">${esc(p.recall.detail)}</div><div class="r3">${esc(p.recall.src||'')}</div></div>`:'';
+  return `<div class="slide ${idx===CUR?'on':''}" data-i="${idx}" style="${bgStyle}">${pat}${emoji}${eyebrow}<h2 style="color:${T.fg}">${headHTML(p)}</h2>${recall}${bodyTx}${cta}</div>`;
+}
+
+/* capsule field, rebuilt per slide from theme colours */
+function buildCaps(T){
+  const el=document.getElementById('caps');
+  if(!T.capA){el.innerHTML='';return}
+  let h='';
+  const N=9;
+  for(let i=0;i<N;i++){
+    const w=26+Math.random()*54, hgt=w*(Math.random()<.3?1:0.42);
+    const round=hgt===w;
+    const left=Math.random()*92;
+    const dur=26+Math.random()*30, delay=-Math.random()*dur;
+    const col=Math.random()<.5?T.capA:T.capB;
+    h+=`<div class="cap ${round?'round':''}" style="width:${w}px;height:${hgt}px;left:${left}%;background:${col};--r0:${Math.floor(Math.random()*360)}deg;--r1:${Math.floor(Math.random()*360+180)}deg;animation-duration:${dur}s;animation-delay:${delay}s"></div>`;
+  }
+  el.innerHTML=h;
+}
+function setPanelBg(T){
+  const A=document.getElementById('bgA'),B=document.getElementById('bgB');
+  const inc=activeBg==='A'?B:A, out=activeBg==='A'?A:B;
+  inc.style.background=T.bg; inc.style.opacity=1; out.style.opacity=0;
+  activeBg=activeBg==='A'?'B':'A';
+}
+
+function liveList(){
+  const live=POSTS.filter(p=>p.live);
+  live.sort((a,b)=>(b.type==='safety')-(a.type==='safety'));
+  return live;
+}
+function renderSlides(){
+  const live=liveList();
+  CUR=Math.min(CUR,Math.max(0,live.length-1));
+  document.getElementById('slides').innerHTML=live.map((p,i)=>slideHTML(p,i,false)).join('');
+  document.getElementById('dots').innerHTML=live.map((p,i)=>
+    `<button class="dot-nav ${i===CUR?'on':''}" onclick="go(${i})" title="${p.type}" aria-label="Slide ${i+1}"></button>`).join('');
+  if(live.length){setPanelBg(themeOf(live[CUR]));buildCaps(themeOf(live[CUR]))}
+  if(typeof renderTicker==='function')renderTicker();
+  restartProgress();
+}
+function go(i){
+  CUR=i;
+  const live=liveList();
+  document.querySelectorAll('#slides .slide').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));
+  document.querySelectorAll('#dots .dot-nav').forEach((d,x)=>d.classList.toggle('on',x===i));
+  if(live[i]){setPanelBg(themeOf(live[i]));buildCaps(themeOf(live[i]))}
+  restartProgress();
+}
+function next(){const n=liveList().length;if(n)go((CUR+1)%n)}
+function restartProgress(){
+  clearTimeout(timer);
+  const bar=document.getElementById('prog');
+  bar.style.animation='none';void bar.offsetWidth;
+  if(!PAUSED){bar.style.animation=`prog ${DUR}ms linear`;timer=setTimeout(next,DUR)}
+  else bar.style.width='0';
+}
+function togglePause(){
+  PAUSED=!PAUSED;
+  document.getElementById('pauseBtn').innerHTML=PAUSED?'&#9654;':'&#10074;&#10074;';
+  restartProgress();
+}
+
+/* ticker: headlines from the live post feed - never traction metrics on this public, pre-auth surface.
+   The same feed renders as the in-app news strip after login (see spec section 3.6). */
+function renderTicker(){
+  const items=liveList().map(p=>{
+    const label=(p.badge||p.type).toUpperCase();
+    const head=esc(p.head.replace(/\*/g,''));
+    return p.type==='safety'
+      ? `<b style="color:#FF9B8E">${esc(label)}</b>&nbsp; ${head}`
+      : `<b>${esc(label)}</b>&nbsp; ${head}`;
+  });
+  if(!items.length){document.getElementById('tickerRail').innerHTML='';return}
+  const one=items.map(t=>`<span>${t}</span>`).join('<span>&middot;</span>');
+  document.getElementById('tickerRail').innerHTML=one+'<span>&middot;</span>'+one;
+}
+renderTicker();
+
+/* greeting by clock */
+(function(){
+  const h=new Date().getHours();
+  document.getElementById('greet').textContent = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+})();
+
+function togglePw(){
+  const pw=document.getElementById('pw');
+  pw.type=pw.type==='password'?'text':'password';
+}
+
+/* ============ composer ============ */
+let CTYPE='feature',CTHEME='teal',CPAT='dots';
+const EFFECT_IDS=['cPulse','cHl'];
+(function buildSwatches(){
+  const order=['teal','navy','violet','sunrise','ink','mint'];
+  document.getElementById('swatches').innerHTML=order.map((k,i)=>
+    `<button class="sw ${i===0?'on':''}" data-th="${k}" title="${k}" style="background:${THEMES[k].sw}"></button>`).join('');
+})();
+function effectsLock(){
+  const lock=CTYPE==='safety';
+  EFFECT_IDS.forEach(id=>{const el=document.getElementById(id);el.disabled=lock;if(lock)el.checked=false});
+  const em=document.getElementById('cEmoji');em.disabled=lock;if(lock)em.value='';
+  document.querySelectorAll('#swatches .sw').forEach(sw=>sw.classList.toggle('locked',lock));
+}
+document.getElementById('swatches').addEventListener('click',e=>{
+  const b=e.target.closest('.sw');if(!b||CTYPE==='safety')return;
+  CTHEME=b.dataset.th;
+  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x===b));
+  livePreview();
+});
+document.getElementById('patPick').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  CPAT=b.dataset.p;
+  document.querySelectorAll('#patPick button').forEach(x=>x.classList.toggle('on',x===b));
+  livePreview();
+});
+document.getElementById('typeGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  CTYPE=b.dataset.t;
+  document.querySelectorAll('#typeGrid button').forEach(x=>x.classList.toggle('on',x===b));
+  const D={
+    feature:{badge:'New feature',head:'Your reorder list now *writes itself*',body:'June builds your buy list from what you actually sell - quantities, the prices you last paid, and a WhatsApp-ready list for your wholesaler.',cta:'See how it works',theme:'teal'},
+    blog:{badge:'From The June Pulse',head:'Availability beats price at the wholesale counter',body:'What 15 pharmacies taught us about how stock decisions really get made.',cta:'Read on the Pulse',theme:'navy'},
+    safety:{badge:'NAFDAC recall',head:'Recalled: check your shelf today',body:'',cta:'See the official NAFDAC notice',theme:'safety'},
+    image:{badge:'',head:'Pharmacy life, powered by June',body:'',cta:'',theme:'ink'},
+    ad:{badge:'Partner offer',head:'Emzor - trade discounts for June pharmacies',body:'Registered June pharmacies get partner pricing on selected Emzor lines this month.',cta:'View the offer',theme:'violet'},
+  }[CTYPE];
+  document.getElementById('cBadge').value=D.badge;
+  document.getElementById('cHead').value=D.head;
+  document.getElementById('cBody').value=D.body;
+  document.getElementById('cCta').value=D.cta;
+  CTHEME=D.theme==='safety'?'teal':D.theme;
+  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x.dataset.th===CTHEME));
+  effectsLock();livePreview();
+});
+['cBadge','cHead','cBody','cCta','cPulse','cHl','cEmoji'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',livePreview);
+});
+function draftPost(){
+  return {type:CTYPE,theme:CTHEME,pat:CPAT,
+    emoji:document.getElementById('cEmoji').value.trim(),
+    badge:document.getElementById('cBadge').value,
+    head:document.getElementById('cHead').value,
+    body:document.getElementById('cBody').value,
+    cta:document.getElementById('cCta').value,
+    pulse:document.getElementById('cPulse').checked,
+    hl:document.getElementById('cHl').checked,
+    live:true,image:CTYPE==='image',
+    recall:CTYPE==='safety'?{name:'Product name - Batch number',detail:'NAFDAC reference - action required',src:'Source: NAFDAC public alert + date'}:null,
+    start:'19 Aug',end:'19 Sep'};
+}
+function livePreview(){
+  const p=draftPost();const save=CUR;CUR=0;
+  const T=themeOf(p);
+  document.getElementById('pvBg').style.background=T.bg;
+  document.getElementById('previewSlide').innerHTML=slideHTML(p,0,false).replace('class="slide','style="position:relative" class="slide on ');
+  CUR=save;
+}
+function publish(){
+  if(liveList().length>=6){alert('Rotation is full (6 posts max). Take one down first.');return}
+  if(CTYPE==='ad'){
+    if(!confirm('Adverts require completed legal/APCON vetting before going live. Confirm this advert has been vetted?'))return;
+    if(POSTS.some(p=>p.live&&p.type==='ad')){alert('Only one advert can be live at a time.');return}
+  }
+  if(CTYPE==='safety'&&!confirm('Safety posts must quote the official NAFDAC notice and are restricted to owner-level admins. Confirm?'))return;
+  POSTS.unshift(draftPost());
+  renderQueue();renderSlides();
+  alert('Published (prototype). Flip to the Login page view to see it in rotation.');
+}
+function renderQueue(){
+  document.getElementById('queueRows').innerHTML=POSTS.map((p,i)=>`
+    <div class="q-row">
+      <span class="q-tag ${p.type}">${p.type}</span>
+      <div><div class="ttl">${esc(p.head.replace(/\\*/g,''))}</div>${p.type==='safety'?'<div class="pinned-note">Pinned first until end date - owner-level admins only</div>':''}</div>
+      <div class="dates">${p.start} - ${p.end}</div>
+      <div class="st ${p.live?'live':''}">${p.live?'Live':'Scheduled'}</div>
+      <button class="act" onclick="unpub(${i})">${p.live?'Take down':'Delete'}</button>
+    </div>`).join('');
+}
+function unpub(i){POSTS.splice(i,1);CUR=0;renderQueue();renderSlides()}
+
+function setView(v){
+  document.getElementById('loginView').classList.toggle('hide',v!=='login');
+  document.getElementById('composerView').classList.toggle('show',v==='composer');
+  document.getElementById('swLogin').classList.toggle('on',v==='login');
+  document.getElementById('swComp').classList.toggle('on',v==='composer');
+  if(v==='composer'){renderQueue();effectsLock();livePreview()}
+}
+
+/* init: safety first if live, else varied start */
+(function(){
+  const live=liveList();
+  CUR=(live.length&&live[0].type==='safety')?0:Math.floor(Math.random()*Math.max(1,live.length));
+  renderSlides();
+})();
+</script>
+</body>
+</html>
